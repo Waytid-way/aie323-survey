@@ -1,0 +1,15 @@
+{
+  "source": "/storage/emulated/0/Friday_Inbox/BU Data from Survey Cases_final(5).csv",
+  "output": "/data/data/com.termux/files/home/friday/surveys/surveys/aie323_survey_fixed.csv",
+  "detectedEncoding": "windows-1252",
+  "usedEncoding": "utf-8",
+  "rows": 1000,
+  "columns": 76,
+  "processedAt": "2026-04-23T17:03:04.016Z",
+  "notes": [
+    "Survey contains Thai text responses from AIE323 project",
+    "Some column headers may show as \"?\" due to encoding issues",
+    "Data values are preserved - only headers may be affected",
+    "For full Thai text support, re-export CSV from original Excel with UTF-8 encoding"
+  ]
+}

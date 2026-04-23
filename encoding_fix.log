@@ -1,0 +1,26 @@
+[2026-04-23T17:16:31.097Z] [INFO] ============================================================
+[2026-04-23T17:16:31.114Z] [INFO] ENCODING FIX - AIE323 Cat Food Packaging Survey
+[2026-04-23T17:16:31.114Z] [INFO] ============================================================
+[2026-04-23T17:16:31.115Z] [INFO] Step 1: Verifying source file
+[2026-04-23T17:16:31.122Z] [INFO] Source file found
+[2026-04-23T17:16:31.122Z] [INFO] Step 2: Reading file
+[2026-04-23T17:16:31.150Z] [INFO] File size: 182.1 KB
+[2026-04-23T17:16:31.150Z] [INFO] Step 3: Decoding content
+[2026-04-23T17:16:31.151Z] [INFO] Decoded as UTF-8
+[2026-04-23T17:16:31.151Z] [INFO] Step 4: Extracting survey data
+[2026-04-23T17:16:31.152Z] [INFO] Extracting survey data from raw content
+[2026-04-23T17:16:31.160Z] [INFO] Total lines found: 1004
+[2026-04-23T17:16:31.160Z] [INFO] Data lines with timestamps: 167
+[2026-04-23T17:16:31.195Z] [INFO] Active columns (20%+ filled): [{"position":0,"fillRate":"100","sample":"6/26/2024 14:12:09"},{"position":11,"fillRate":"89","sample":"????????????? ????????"},{"position":72,"fillRate":"89","sample":"Option 3, Option 6, Option 8"},{"position":73,"fillRate":"89","sample":"30-39??"},{"position":20,"fillRate":"77","sample":"King cat"},{"position":4,"fillRate":"69","sample":"Katival ??????? ??? pramy ????????"},{"position":3,"fillRate":"38","sample":"??? British Shorthair + Scottish fold"},{"position":21,"fillRate":"34","sample":"None"},{"position":75,"fillRate":"33","sample":"??? ????????"},{"position":2,"fillRate":"25","sample":"?????? ???"}]
+[2026-04-23T17:16:31.197Z] [INFO] Step 5: Processing and cleaning
+[2026-04-23T17:16:31.197Z] [INFO] Processing and cleaning data
+[2026-04-23T17:16:31.200Z] [INFO] After cleaning: 167 valid rows
+[2026-04-23T17:16:31.200Z] [INFO] Step 6: Generating statistics
+[2026-04-23T17:16:31.201Z] [INFO] Step 7: Preparing output
+[2026-04-23T17:16:31.201Z] [INFO] Step 8: Saving cleaned CSV
+[2026-04-23T17:16:31.206Z] [INFO] Cleaned CSV saved {"path":"/data/data/com.termux/files/home/friday/surveys/aie323_survey_cleaned.csv","size":"20.1 KB","rows":167,"columns":8}
+[2026-04-23T17:16:31.207Z] [INFO] Metadata saved
+[2026-04-23T17:16:31.207Z] [INFO] Step 10: Sample data preview
+[2026-04-23T17:16:31.210Z] [INFO] ============================================================
+[2026-04-23T17:16:31.210Z] [INFO] ENCODING FIX COMPLETE
+[2026-04-23T17:16:31.210Z] [INFO] ============================================================

@@ -1,0 +1,31 @@
+[2026-04-23T17:16:48.881Z] [INFO] ============================================================
+[2026-04-23T17:16:48.898Z] [INFO] DATA CLEANER - AIE323 Cat Food Packaging Survey
+[2026-04-23T17:16:48.898Z] [INFO] ============================================================
+[2026-04-23T17:16:48.898Z] [INFO] Step 1: Verifying input file
+[2026-04-23T17:16:48.898Z] [INFO] Input file found
+[2026-04-23T17:16:48.899Z] [INFO] Step 2: Loading data
+[2026-04-23T17:16:48.907Z] [INFO] Loaded 167 rows
+[2026-04-23T17:16:48.907Z] [INFO] Step 3: Cleaning text values
+[2026-04-23T17:16:48.914Z] [INFO] Text cleaning complete
+[2026-04-23T17:16:48.915Z] [INFO] Step 4: Filtering empty rows
+[2026-04-23T17:16:48.915Z] [INFO] Removed 19 empty rows
+[2026-04-23T17:16:48.916Z] [INFO] Step 5: Standardizing brand names
+[2026-04-23T17:16:48.925Z] [INFO] Brand standardization complete
+[2026-04-23T17:16:48.925Z] [INFO] Step 6: Adding Likert numeric mapping
+[2026-04-23T17:16:48.926Z] [INFO] Likert mapping complete
+[2026-04-23T17:16:48.926Z] [INFO] Step 7: Validating rows
+[2026-04-23T17:16:48.927Z] [INFO] Valid rows: 148
+[2026-04-23T17:16:48.928Z] [INFO] Invalid rows: 0
+[2026-04-23T17:16:48.928Z] [INFO] Step 8: Applying one-hot encoding
+[2026-04-23T17:16:48.964Z] [INFO] One-hot encoding complete: 148 rows
+[2026-04-23T17:16:48.965Z] [INFO] Step 9: Generating statistics
+[2026-04-23T17:16:48.968Z] [INFO] Step 10: Preparing output
+[2026-04-23T17:16:48.968Z] [INFO] Step 11: Saving cleaned CSV
+[2026-04-23T17:16:48.974Z] [INFO] Cleaned CSV saved {"path":"/data/data/com.termux/files/home/friday/surveys/aie323_survey_final.csv","size":"17.1 KB","rows":148}
+[2026-04-23T17:16:48.974Z] [INFO] Step 12: Saving encoded CSV
+[2026-04-23T17:16:48.993Z] [INFO] Encoded CSV saved {"path":"/data/data/com.termux/files/home/friday/surveys/aie323_survey_encoded.csv","size":"55.1 KB","rows":148,"columns":142}
+[2026-04-23T17:16:48.995Z] [INFO] Metadata saved
+[2026-04-23T17:16:48.996Z] [INFO] Step 14: Sample data preview
+[2026-04-23T17:16:48.997Z] [INFO] ============================================================
+[2026-04-23T17:16:48.997Z] [INFO] DATA CLEANING COMPLETE
+[2026-04-23T17:16:48.997Z] [INFO] ============================================================

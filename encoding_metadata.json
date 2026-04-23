@@ -1,0 +1,30 @@
+{
+  "source": "/storage/emulated/0/Friday_Inbox/BU Data from Survey Cases_final(5).csv",
+  "output": "/data/data/com.termux/files/home/friday/surveys/aie323_survey_cleaned.csv",
+  "encoding": "UTF-8 (with Thai encoding limitations)",
+  "totalResponses": 167,
+  "dateRange": {
+    "min": "6/26/2024 14:12:09",
+    "max": "7/12/2024 0:40:39"
+  },
+  "columns": [
+    "Timestamp",
+    "Age_Range",
+    "Cat_Breed",
+    "Food_Brand",
+    "Primary_Brand",
+    "Open_Reason",
+    "Open_Suggestion",
+    "Age_Demo"
+  ],
+  "encodingNotes": {
+    "issue": "Thai characters show as \"?\" due to Excel encoding limitation",
+    "affected": [
+      "Column headers",
+      "Text responses"
+    ],
+    "preserved": "Timestamps and numeric values are intact",
+    "recommendation": "Re-export original Excel as UTF-8 CSV for full Thai support"
+  },
+  "processedAt": "2026-04-23T17:16:31.206Z"
+}
