@@ -1,0 +1,111 @@
+{
+  "timestamp": "2026-04-24T08:12:17.470Z",
+  "totalRecords": 148,
+  "validRecords": 122,
+  "medianThreshold": 2,
+  "chiSquareTests": [
+    {
+      "feature": "Age_Range",
+      "chi2": "155.0000",
+      "df": 180,
+      "pValue": 0.08874529325855601
+    },
+    {
+      "feature": "Cat_Breed",
+      "chi2": "187.3808",
+      "df": 204,
+      "pValue": 0.20810874229756993
+    },
+    {
+      "feature": "Food_Brand",
+      "chi2": "191.9009",
+      "df": 198,
+      "pValue": 0.39123628099285696
+    },
+    {
+      "feature": "Primary_Brand",
+      "chi2": "227.7905",
+      "df": 288,
+      "pValue": 0.0036781926118175925
+    },
+    {
+      "feature": "Age_Demo",
+      "chi2": "97.5297",
+      "df": 42,
+      "pValue": null
+    }
+  ],
+  "pointBiserialCorrelations": [
+    {
+      "feature": "Likert_Score",
+      "correlation": "-0.5125",
+      "pValue": 8.376560691318914e-10
+    }
+  ],
+  "significantFeatures": [
+    {
+      "feature": "Likert_Score",
+      "correlation": "-0.5125",
+      "pValue": 8.376560691318914e-10,
+      "testType": "point-biserial",
+      "significant": true
+    },
+    {
+      "feature": "Primary_Brand",
+      "chi2": "227.7905",
+      "df": 288,
+      "pValue": 0.0036781926118175925,
+      "testType": "chi-square",
+      "significant": true
+    }
+  ],
+  "allFeatures": [
+    {
+      "feature": "Likert_Score",
+      "correlation": "-0.5125",
+      "pValue": 8.376560691318914e-10,
+      "testType": "point-biserial",
+      "significant": true
+    },
+    {
+      "feature": "Primary_Brand",
+      "chi2": "227.7905",
+      "df": 288,
+      "pValue": 0.0036781926118175925,
+      "testType": "chi-square",
+      "significant": true
+    },
+    {
+      "feature": "Age_Range",
+      "chi2": "155.0000",
+      "df": 180,
+      "pValue": 0.08874529325855601,
+      "testType": "chi-square",
+      "significant": false
+    },
+    {
+      "feature": "Cat_Breed",
+      "chi2": "187.3808",
+      "df": 204,
+      "pValue": 0.20810874229756993,
+      "testType": "chi-square",
+      "significant": false
+    },
+    {
+      "feature": "Food_Brand",
+      "chi2": "191.9009",
+      "df": 198,
+      "pValue": 0.39123628099285696,
+      "testType": "chi-square",
+      "significant": false
+    },
+    {
+      "feature": "Age_Demo",
+      "chi2": "97.5297",
+      "df": 42,
+      "pValue": null,
+      "testType": "chi-square",
+      "significant": false
+    }
+  ]
+}
