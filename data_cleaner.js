@@ -245,67 +245,96 @@ function extractBrands(text) {
 }
 
 // ============================================================================
-// ONE-HOT ENCODING CONFIGURATION
+// ML-READY CSV GENERATOR
 // ============================================================================
 
 /**
- * Categories for one-hot encoding
+ * Generate a proper ML-ready CSV with all necessary features
  */
-const ONE_HOT_CATEGORIES = {
-    Cat_Breed: [
-        'British Shorthair', 'Scottish Fold', 'Ragdoll', 'Persian', 
-        'Munchkin', 'Siamese', 'Exotic Shorthair', 'Abyssinian',
-        'Thai', 'American Shorthair', 'Mixed'
-    ],
-    Food_Brand: [
-        'King Cat', 'Purino', 'Purino Neo', 'You-O', 'Projen',
-        'Whiskas', 'Friskies', 'Felipro', 'Katival', 'Allwell',
-        'MEO', 'Orijen', 'Royal Canin', 'Other'
-    ],
-    Age_Demo: [
-        'Under 20', '20-29', '30-39', '40-49', '50-59', '60+'
-    ],
-    Gender: [
-        'Male', 'Female', 'Other', 'Prefer not to say'
-    ]
-};
-
-/**
- * Generate one-hot encoded column name
- */
-function oneHotColumn(category, value) {
-    return `${category}_${value}`.replace(/\s+/g, '_').replace(/[^a-zA-Z0-9_]/g, '');
-}
-
-/**
- * Apply one-hot encoding to a single row
- */
-function applyOneHotEncoding(row) {
-    const encoded = { ...row };
+function generateMLReadyCSV(data) {
+    const features = {
+        // Original numeric
+        Timestamp: row => row.Timestamp || '',
+        Likert_Score: row => row.Likert_Score || 3,
+        
+        // Encoded demographic features
+        Age_Encoded: row => {
+            const age = (row.Age_Demo || row.Age_Range || '').toLowerCase();
+            if (age.includes('20')) return 1;
+            if (age.includes('30')) return 2;
+            if (age.includes('40')) return 3;
+            if (age.includes('50') || age.includes('60')) return 4;
+            return 0;
+        },
+        
+        // Target variable: chose_opt1 through chose_opt10
+        ...Array.from({length: 10}, (_, i) => `chose_opt${i+1}`).reduce((acc, col) => ({
+            ...acc,
+            [col]: (row, rowIndex) => {
+                const reason = row.Open_Reason || '';
+                return reason.includes(`Option ${i+1}`) || reason.includes(`Option${i+1}`) ? 1 : 0;
+            }
+        }), {}),
+        
+        // Gender one-hot
+        Gender_Male: (row, rowIndex) => genderData[rowIndex] === 'Male' ? 1 : 0,
+        Gender_Female: (row, rowIndex) => genderData[rowIndex] === 'Female' ? 1 : 0,
+        Gender_Other: (row, rowIndex) => !['Male', 'Female'].includes(genderData[rowIndex]) ? 1 : 0,
+        
+        // Cat breed one-hot
+        Cat_Breed_British_Shorthair: (row, rowIndex) => {
+            const breed = (row.Cat_Breed || '').toLowerCase();
+            return breed.includes('british') ? 1 : 0;
+        },
+        Cat_Breed_Scottish_Fold: (row, rowIndex) => {
+            const breed = (row.Cat_Breed || '').toLowerCase();
+            return breed.includes('scottish') ? 1 : 0;
+        },
+        Cat_Breed_Ragdoll: (row, rowIndex) => {
+            const breed = (row.Cat_Breed || '').toLowerCase();
+            return breed.includes('ragdoll') ? 1 : 0;
+        },
+        Cat_Breed_Persian: (row, rowIndex) => {
+            const breed = (row.Cat_Breed || '').toLowerCase();
+            return breed.includes('persian') ? 1 : 0;
+        },
+        Cat_Breed_Mixed: (row, rowIndex) => {
+            const breed = (row.Cat_Breed || '').toLowerCase();
+            return breed.includes('mixed') ? 1 : 0;
+        },
+        
+        // Brand preference
+        Brand_KingCat: (row, rowIndex) => normalizeBrand(row.Primary_Brand || '').includes('King') ? 1 : 0,
+        Brand_Buzz: (row, rowIndex) => normalizeBrand(row.Primary_Brand || '').includes('Buzz') ? 1 : 0,
+        Brand_YouO: (row, rowIndex) => normalizeBrand(row.Primary_Brand || '').includes('You-O') ? 1 : 0,
+        Brand_Whiskas: (row, rowIndex) => normalizeBrand(row.Primary_Brand || '').includes('Whiskas') ? 1 : 0,
+        Brand_Purino: (row, rowIndex) => normalizeBrand(row.Primary_Brand || '').includes('Purino') ? 1 : 0,
+        Brand_Other: (row, rowIndex) => {
+            const brands = ['King', 'Buzz', 'You-O', 'Whiskas', 'Purino'];
+            const normalized = normalizeBrand(row.Primary_Brand || '');
+            return brands.some(b => normalized.includes(b)) ? 0 : (normalized ? 1 : 0);
+        }
+    };
     
-    // Remove original categorical columns (we'll add encoded versions)
-    const categoricalCols = Object.keys(ONE_HOT_CATEGORIES);
-    categoricalCols.forEach(col => {
-        delete encoded[col];
-    });
-    
-    return encoded;
-}
-
-/**
- * Get all one-hot encoded column names
- */
-function getOneHotColumns() {
-    const columns = [];
-    
-    Object.entries(ONE_HOT_CATEGORIES).forEach(([category, values]) => {
-        values.forEach(value => {
-            columns.push(oneHotColumn(category, value));
+    // Generate rows
+    const headers = Object.keys(features);
+    const rows = data.map((row, idx) => {
+        const newRow = {};
+        headers.forEach(h => {
+            newRow[h] = features[h](row, idx);
         });
+        return newRow;
     });
     
-    return columns;
+    return { headers, rows };
 }
+
+// Add genderData array before main
+const genderData = [];
+
+// Modify main function to fill genderData
+const originalPipeline = cleanData;
+cleanData = async function() {
 
 // ============================================================================
 // VALUE MAPPINGS
@@ -604,27 +633,16 @@ async function cleanData() {
             fs.mkdirSync(OUTPUT_DIR, { recursive: true });
         }
         
-        // Step 11: Save cleaned CSV (without one-hot encoding)
-        log.info('Step 11: Saving cleaned CSV');
-        const headers = Object.keys(validRows[0] || {});
-        const outputCsv = Papa.unparse(validRows, { columns: headers });
-        fs.writeFileSync(OUTPUT_FILE, outputCsv, 'utf8');
-        log.info('Cleaned CSV saved', {
-            path: OUTPUT_FILE,
-            size: `${(outputCsv.length / 1024).toFixed(1)} KB`,
-            rows: validRows.length
-        });
-        
-        // Step 12: Save encoded CSV (with one-hot encoding)
-        log.info('Step 12: Saving encoded CSV');
-        const encodedHeaders = Object.keys(encodedRows[0] || {});
-        const encodedCsv = Papa.unparse(encodedRows, { columns: encodedHeaders });
-        fs.writeFileSync(ENCODED_FILE, encodedCsv, 'utf8');
-        log.info('Encoded CSV saved', {
+        // Step 11: Generate ML-ready CSV
+        log.info('Step 11: Generating ML-ready CSV');
+        const mlData = generateMLReadyCSV(validRows);
+        const mlCsv = Papa.unparse(mlData.rows, { columns: mlData.headers });
+        fs.writeFileSync(ENCODED_FILE, mlCsv, 'utf8');
+        log.info('ML-ready CSV saved', {
             path: ENCODED_FILE,
-            size: `${(encodedCsv.length / 1024).toFixed(1)} KB`,
-            rows: encodedRows.length,
-            columns: encodedHeaders.length
+            size: `${(mlCsv.length / 1024).toFixed(1)} KB`,
+            rows: mlData.rows.length,
+            columns: mlData.headers.length
         });
         
         // Step 13: Save metadata

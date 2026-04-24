@@ -1,0 +1,29 @@
+{
+  "totalRows": 148,
+  "columns": 27,
+  "targetDistribution": {
+    "chose_opt1": 56,
+    "chose_opt2": 51,
+    "chose_opt3": 100,
+    "chose_opt4": 39,
+    "chose_opt5": 31,
+    "chose_opt6": 59,
+    "chose_opt7": 42,
+    "chose_opt8": 39,
+    "chose_opt9": 23,
+    "chose_opt10": 19
+  },
+  "featureCounts": {},
+  "source": "/data/data/com.termux/files/home/friday/surveys/aie323_survey_final.csv",
+  "output": "/data/data/com.termux/files/home/friday/surveys/aie323_survey_ml.csv",
+  "generatedAt": "2026-04-24T08:24:16.179Z",
+  "featureDescriptions": {
+    "Timestamp": "Survey response timestamp",
+    "Likert_Score": "Satisfaction score (1-5)",
+    "Age_Encoded": "Age group (0=unknown, 1=20s, 2=30s, 3=40s, 4=50+)",
+    "Gender_*": "One-hot encoded gender",
+    "Cat_Breed_*": "One-hot encoded cat breed",
+    "Brand_*": "One-hot encoded primary brand",
+    "chose_opt*": "Binary target: 1 if selected in Top 3"
+  }
+}

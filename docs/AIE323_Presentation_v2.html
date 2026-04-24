@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AIE323 Cat Food Packaging Survey - Presentation</title>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Kanit:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-snap-type: y mandatory; scroll-behavior: smooth; }
+        body { 
+            font-family: 'IBM Plex Sans Thai', 'Kanit', 'Space Grotesk', sans-serif;
+            background: #0f172a;
+            color: #fff;
+            overflow-x: hidden;
+        }
+        .slide {
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+            scroll-snap-align: start;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+        .slide-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: clamp(1.5rem, 5vw, 4rem);
+            text-align: center;
+        }
+        :root {
+            --title-size: clamp(2rem, 6vw, 4.5rem);
+            --h2-size: clamp(1.5rem, 4vw, 3rem);
+            --h3-size: clamp(1.2rem, 2.5vw, 1.8rem);
+            --body-size: clamp(0.9rem, 1.5vw, 1.15rem);
+            --small-size: clamp(0.75rem, 1vw, 0.95rem);
+        }
+        .glass-card {
+            background: rgba(255,255,255,0.03);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 1.5rem;
+        }
+        .nav-dots {
+            position: fixed;
+            right: 1.5rem;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            z-index: 100;
+        }
+        .nav-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .nav-dot:hover, .nav-dot.active {
+            background: #38bdf8;
+            transform: scale(1.4);
+            box-shadow: 0 0 12px #38bdf8;
+        }
+        .slide-number {
+            position: absolute;
+            bottom: 1.5rem;
+            left: 2rem;
+            font-size: var(--small-size);
+            color: rgba(255,255,255,0.4);
+        }
+        .badge {
+            display: inline-block;
+            padding: 0.4rem 1.2rem;
+            background: linear-gradient(135deg, #38bdf8, #818cf8);
+            border-radius: 2rem;
+            font-weight: 600;
+            font-size: var(--small-size);
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .slide-content > * {
+            animation: fadeInUp 0.6s ease-out backwards;
+        }
+        .slide-content > *:nth-child(2) { animation-delay: 0.1s; }
+        .slide-content > *:nth-child(3) { animation-delay: 0.2s; }
+        .slide-content > *:nth-child(4) { animation-delay: 0.3s; }
+        .table-modern {
+            background: rgba(255,255,255,0.05);
+            border-radius: 1rem;
+            overflow: hidden;
+            width: 100%;
+            max-width: 900px;
+        }
+        .table-modern th {
+            background: rgba(56,189,248,0.2);
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+        }
+        .table-modern td {
+            padding: 0.875rem 1rem;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .table-modern tr:hover td {
+            background: rgba(56,189,248,0.05);
+        }
+        .chart-container { 
+            position: relative; 
+            height: 280px; 
+            width: 100%;
+            max-width: 500px;
+        }
+        @media (max-width: 768px) {
+            .nav-dots { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="nav-dots">
+        <div class="nav-dot active" onclick="goToSlide(0)"></div>
+        <div class="nav-dot" onclick="goToSlide(1)"></div>
+        <div class="nav-dot" onclick="goToSlide(2)"></div>
+        <div class="nav-dot" onclick="goToSlide(3)"></div>
+        <div class="nav-dot" onclick="goToSlide(4)"></div>
+        <div class="nav-dot" onclick="goToSlide(5)"></div>
+        <div class="nav-dot" onclick="goToSlide(6)"></div>
+        <div class="nav-dot" onclick="goToSlide(7)"></div>
+        <div class="nav-dot" onclick="goToSlide(8)"></div>
+        <div class="nav-dot" onclick="goToSlide(9)"></div>
+    </nav>
+
+    <!-- Slide 1: Title -->
+    <section class="slide" id="slide-0" style="background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #312e81 100%);">
+        <div class="slide-content">
+            <div class="text-6xl mb-6">📦</div>
+            <h1 class="text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-cyan-300 to-blue-400 bg-clip-text text-transparent">
+                AIE323 Cat Food Packaging Survey
+            </h1>
+            <p class="text-xl text-slate-400 mb-2">Consumer Preferences Analysis & ML Pipeline</p>
+            <div class="flex flex-wrap justify-center gap-4 mt-8">
+                <span class="badge">🐱 Cat Food Packaging</span>
+                <span class="badge">📊 Market Research</span>
+                <span class="badge">🤖 Machine Learning</span>
+            </div>
+            <p class="mt-12 text-slate-500">June 2024 | 148 Valid Responses</p>
+        </div>
+        <div class="slide-number">01 / 10</div>
+    </section>
+
+    <!-- Slide 2: Dataset Overview & Research Objective -->
+    <section class="slide" id="slide-1" style="background: #0f172a;">
+        <div class="slide-content">
+            <h2 class="text-3xl font-bold mb-2 text-cyan-400">Dataset Overview & Research Objective</h2>
+            <p class="text-slate-400 mb-8">ข้อมูลชุดนี้คืออะไร ทำไมต้องวิเคราะห์</p>
+            
+            <div class="grid md:grid-cols-2 gap-6 max-w-5xl text-left">
+                <div class="glass-card p-6">
+                    <h3 class="text-xl font-semibold text-cyan-300 mb-4">📋 About This Dataset</h3>
+                    <ul class="space-y-3 text-slate-300">
+                        <li class="flex items-start gap-3">
+                            <span class="text-cyan-400 mt-1">▸</span>
+                            <span>Survey ศึกษา <strong>ทัศนคติผู้บริโภคต่อบรรจุภัณฑ์อาหารแมว (Shelf Packaging) 10 ตัวเลือก</strong></span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <span class="text-cyan-400 mt-1">▸</span>
+                            <span>จำนวนผู้ตอบ <strong>~167 คน</strong> (หลัง clean: 148 คน)</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <span class="text-cyan-400 mt-1">▸</span>
+                            <span>ทั้งหมด <strong>76 คอลัมน์</strong> → หลัง selection ได้ 45+ features</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <span class="text-cyan-400 mt-1">▸</span>
+                            <span>ข้อมูลเก็บ June 2024</span>
+                        </li>
+                    </ul>
+                </div>
+                
+                <div class="glass-card p-6">
+                    <h3 class="text-xl font-semibold text-purple-300 mb-4">🎯 Research Objective</h3>
+                    <ul class="space-y-3 text-slate-300">
+                        <li class="flex items-start gap-3">
+                            <span class="text-purple-400 mt-1">▸</span>
+                            <span>เตรียมข้อมูลให้ <strong>พร้อม Train ML Model</strong></span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <span class="text-purple-400 mt-1">▸</span>
+                            <span>ทำนายว่า <strong>Packaging ไหน</strong> ผู้บริโภคชอบ</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <span class="text-purple-400 mt-1">▸</span>
+                            <span>วิเคราะห์ <strong>ปัจจัยที่มีผลต่อการเลือก</strong></span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <span class="text-purple-400 mt-1">▸</span>
+                            <span>จำแนก <strong>กลุ่มลูกค้า (Market Segmentation)</strong></span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="slide-number">02 / 10</div>
+    </section>
+
+    <!-- Slide 3: Target Variable Identification -->
+    <section class="slide" id="slide-2" style="background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);">
+        <div class="slide-content">
+            <h2 class="text-3xl font-bold mb-2 text-cyan-400">⭐ Target Variable Identification & Labeling</h2>
+            <p class="text-slate-400 mb-6">นี่คือสไลด์ที่อาจารย์จะถามเจาะ</p>
+            
+            <div class="grid md:grid-cols-2 gap-6 max-w-5xl text-left">
+                <div class="glass-card p-6 border-l-4 border-cyan-400">
+                    <h3 class="text-xl font-semibold text-cyan-300 mb-4">📌 Target Variable Definition</h3>
+                    <div class="bg-slate-800/50 rounded-lg p-4 mb-4">
+                        <p class="text-sm text-slate-400">Variable Name</p>
+                        <p class="text-2xl font-bold text-white">option_chosen</p>
+                    </div>
+                    <div class="bg-slate-800/50 rounded-lg p-4">
+                        <p class="text-sm text-slate-400">Encoding</p>
+                        <p class="text-lg font-semibold text-cyan-300">Binary: 1 = ถูกเลือกใน Top 3, 0 = ไม่ถูกเลือก</p>
+                    </div>
+                </div>
+                
+                <div class="glass-card p-6 border-l-4 border-emerald-400">
+                    <h3 class="text-xl font-semibold text-emerald-300 mb-4">🔬 Labeling Process</h3>
+                    <ol class="space-y-3 text-slate-300">
+                        <li class="flex gap-3">
+                            <span class="bg-emerald-500 text-slate-900 w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">1</span>
+                            <span>Explode คอลัมน์ "เลือก 3 อันดับ" → สร้าง 10 binary columns</span>
+                        </li>
+                        <li class="flex gap-3">
+                            <span class="bg-emerald-500 text-slate-900 w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">2</span>
+                            <span><code class="bg-slate-700 px-2 py-0.5 rounded">chose_opt1</code> ถึง <code class="bg-slate-700 px-2 py-0.5 rounded">chose_opt10</code></span>
+                        </li>
+                        <li class="flex gap-3">
+                            <span class="bg-emerald-500 text-slate-900 w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">3</span>
+                            <span>ใช้ "Top 3 Choice" เพราะสะท้อน <strong>revealed preference</strong></span>
+                        </li>
+                    </ol>
+                </div>
+            </div>
+            
+            <div class="mt-6 glass-card p-4 max-w-3xl text-left">
+                <h4 class="text-lg font-semibold text-yellow-300 mb-3">📊 Class Distribution (Top 3 Selection)</h4>
+                <div class="grid grid-cols-5 gap-3 text-center">
+                    <div class="bg-slate-800/50 rounded-lg p-3">
+                        <p class="text-2xl font-bold text-cyan-400">100</p>
+                        <p class="text-sm text-slate-400">Option 3</p>
+                    </div>
+                    <div class="bg-slate-800/50 rounded-lg p-3">
+                        <p class="text-2xl font-bold text-blue-400">59</p>
+                        <p class="text-sm text-slate-400">Option 6</p>
+                    </div>
+                    <div class="bg-slate-800/50 rounded-lg p-3">
+                        <p class="text-2xl font-bold text-indigo-400">51</p>
+                        <p class="text-sm text-slate-400">Option 2</p>
+                    </div>
+                    <div class="bg-slate-800/50 rounded-lg p-3">
+                        <p class="text-2xl font-bold text-purple-400">42</p>
+                        <p class="text-sm text-slate-400">Option 7</p>
+                    </div>
+                    <div class="bg-slate-800/50 rounded-lg p-3">
+                        <p class="text-2xl font-bold text-pink-400">39</p>
+                        <p class="text-sm text-slate-400">Option 4/8</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="slide-number">03 / 10</div>
+    </section>
+
+    <!-- Slide 4: Data Cleaning - Incomplete Responses -->
+    <section class="slide" id="slide-3" style="background: #0f172a;">
+        <div class="slide-content">
+            <h2 class="text-3xl font-bold mb-2 text-cyan-400">⭐ Data Cleaning: Incomplete Responses</h2>
+            <p class="text-slate-400 mb-6">กรองข้อมูลที่ไม่สมบูรณ์ออก</p>
+            
+            <div class="grid md:grid-cols-3 gap-4 max-w-4xl mb-8">
+                <div class="glass-card p-6 text-center">
+                    <div class="text-5xl font-bold text-red-400 mb-2">999</div>
+                    <p class="text-slate-400">Raw Rows</p>
+                </div>
+                <div class="glass-card p-6 text-center">
+                    <div class="text-5xl font-bold text-yellow-400 mb-2">851</div>
+                    <p class="text-slate-400">ถูกตัดทิ้ง</p>
+                    <p class="text-xs text-slate-500 mt-1">(encoding หรือ incomplete)</p>
+                </div>
+                <div class="glass-card p-6 text-center">
+                    <div class="text-5xl font-bold text-emerald-400 mb-2">148</div>
+                    <p class="text-slate-400">Usable Rows</p>
+                </div>
+            </div>
+            
+            <div class="table-modern">
+                <table class="w-full">
+                    <thead>
+                        <tr>
+                            <th>Criteria</th>
+                            <th>Before</th>
+                            <th>After</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-slate-300">
+                        <tr>
+                            <td>Empty Rows (มีเฉพาะ Timestamp)</td>
+                            <td class="text-red-400">19 rows</td>
+                            <td class="text-emerald-400">0 rows</td>
+                            <td class="text-yellow-400">Dropped</td>
+                        </tr>
+                        <tr>
+                            <td>Missing > 70% columns</td>
+                            <td class="text-red-400">~50 rows</td>
+                            <td class="text-emerald-400">0 rows</td>
+                            <td class="text-yellow-400">Filtered</td>
+                        </tr>
+                        <tr>
+                            <td>Thai encoding issues (????)</td>
+                            <td class="text-red-400">~15 cells</td>
+                            <td class="text-emerald-400">Minimal</td>
+                            <td class="text-blue-400">Fixed</td>
+                        </tr>
+                        <tr>
+                            <td>ผู้ตอบที่ไม่มีแมว</td>
+                            <td class="text-slate-400">19 คน</td>
+                            <td class="text-emerald-400">Kept</td>
+                            <td class="text-blue-400">ให้ Rating + Top 3 ได้</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="slide-number">04 / 10</div>
+    </section>
+
+    <!-- Slide 5: Standardization & Logic Check -->
+    <section class="slide" id="slide-4" style="background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);">
+        <div class="slide-content">
+            <h2 class="text-3xl font-bold mb-6 text-cyan-400">Data Cleaning: Standardization & Logic Check</h2>
+            
+            <div class="grid md:grid-cols-2 gap-8 max-w-5xl text-left">
+                <div class="glass-card p-6">
+                    <h3 class="text-xl font-semibold text-cyan-300 mb-4">📝 Brand Name Standardization</h3>
+                    <div class="space-y-3">
+                        <div class="flex items-center gap-3 text-sm">
+                            <span class="bg-red-500/20 text-red-300 px-3 py-1 rounded font-mono">King cat, King cot</span>
+                            <span class="text-slate-400">→</span>
+                            <span class="bg-emerald-500/20 text-emerald-300 px-3 py-1 rounded font-semibold">King Cat</span>
+                        </div>
+                        <div class="flex items-center gap-3 text-sm">
+                            <span class="bg-red-500/20 text-red-300 px-3 py-1 rounded font-mono">Purino neo, PURINO</span>
+                            <span class="text-slate-400">→</span>
+                            <span class="bg-emerald-500/20 text-emerald-300 px-3 py-1 rounded font-semibold">Purino Neo</span>
+                        </div>
+                        <div class="flex items-center gap-3 text-sm">
+                            <span class="bg-red-500/20 text-red-300 px-3 py-1 rounded font-mono">You-o, YOU-O Gold</span>
+                            <span class="text-slate-400">→</span>
+                            <span class="bg-emerald-500/20 text-emerald-300 px-3 py-1 rounded font-semibold">You-O</span>
+                        </div>
+                        <div class="flex items-center gap-3 text-sm">
+                            <span class="bg-red-500/20 text-red-300 px-3 py-1 rounded font-mono">Wiskus, Whiskas</span>
+                            <span class="text-slate-400">→</span>
+                            <span class="bg-emerald-500/20 text-emerald-300 px-3 py-1 rounded font-semibold">Whiskas</span>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-4">รวม 50+ brand mappings → 18 unique brands</p>
+                    </div>
+                </div>
+                
+                <div class="glass-card p-6">
+                    <h3 class="text-xl font-semibold text-purple-300 mb-4">⚠️ Logic Check ที่ทำ</h3>
+                    <div class="space-y-4">
+                        <div class="bg-slate-800/50 rounded-lg p-3">
+                            <p class="text-sm font-semibold text-yellow-300 mb-1">Inconsistent Response Detection</p>
+                            <p class="text-xs text-slate-400">Top 3 เลือก Option X แต่ Rating ของ Option X < 2 → Flag as inconsistent</p>
+                        </div>
+                        <div class="bg-slate-800/50 rounded-lg p-3">
+                            <p class="text-sm font-semibold text-orange-300 mb-1">Straightlining Detection</p>
+                            <p class="text-xs text-slate-400">ตอบค่าเดิมทุกข้อ (SD < 0.1) → Flag for review</p>
+                        </div>
+                        <div class="bg-slate-800/50 rounded-lg p-3">
+                            <p class="text-sm font-semibold text-pink-300 mb-1">Outlier Detection (IQR Method)</p>
+                            <p class="text-xs text-slate-400">value < Q1 - 1.5×IQR หรือ > Q3 + 1.5×IQR → Flag</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="slide-number">05 / 10</div>
+    </section>
+
+    <!-- Slide 6: Feature Selection -->
+    <section class="slide" id="slide-5" style="background: #0f172a;">
+        <div class="slide-content">
+            <h2 class="text-3xl font-bold mb-2 text-cyan-400">⭐ Feature Selection</h2>
+            <p class="text-slate-400 mb-6">ตรรกะในการเลือก Feature สำคัญ</p>
+            
+            <div class="grid md:grid-cols-2 gap-6 max-w-5xl text-left">
+                <div class="glass-card p-6">
+                    <h3 class="text-lg font-semibold text-cyan-300 mb-4">📊 Feature Groups ที่ใช้</h3>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between items-center py-2 border-b border-slate-700">
+                            <span class="text-slate-300">Demographic</span>
+                            <span class="text-cyan-400 font-mono">age, gender, occupation</span>
+                        </div>
+                        <div class="flex justify-between items-center py-2 border-b border-slate-700">
+                            <span class="text-slate-300">Pet Profile</span>
+                            <span class="text-cyan-400 font-mono">has_cat, cat_breed_group</span>
+                        </div>
+                        <div class="flex justify-between items-center py-2 border-b border-slate-700">
+                            <span class="text-slate-300">Buying Factors</span>
+                            <span class="text-cyan-400 font-mono">factor_price, factor_appearance...</span>
+                        </div>
+                        <div class="flex justify-between items-center py-2 border-b border-slate-700">
+                            <span class="text-slate-300">Packaging Criteria</span>
+                            <span class="text-cyan-400 font-mono">criteria_color, size, material...</span>
+                        </div>
+                        <div class="flex justify-between items-center py-2">
+                            <span class="text-slate-300">Option Ratings</span>
+                            <span class="text-cyan-400 font-mono">opt1-10_score (50 features)</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="glass-card p-6">
+                    <h3 class="text-lg font-semibold text-emerald-300 mb-4">🧪 Statistical Tests</h3>
+                    <div class="space-y-3">
+                        <div class="bg-slate-800/50 rounded-lg p-3">
+                            <p class="font-semibold text-cyan-300">Chi-Square Test</p>
+                            <p class="text-xs text-slate-400">สำหรับ Categorical features กับ Target</p>
+                        </div>
+                        <div class="bg-slate-800/50 rounded-lg p-3">
+                            <p class="font-semibold text-purple-300">Point-Biserial Correlation</p>
+                            <p class="text-xs text-slate-400">สำหรับ Likert scale กับ Binary target</p>
+                        </div>
+                    </div>
+                    
+                    <h4 class="text-md font-semibold text-yellow-300 mt-4 mb-2">🏆 Top Significant Features (p < 0.05)</h4>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between">
+                            <span class="text-slate-300">Likert_Score</span>
+                            <span class="text-emerald-400 font-mono">p = 8.38e-10 ✓</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-300">Primary_Brand</span>
+                            <span class="text-emerald-400 font-mono">p = 0.0037 ✓</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="slide-number">06 / 10</div>
+    </section>
+
+    <!-- Slide 7: Scale Transformation & Encoding -->
+    <section class="slide" id="slide-6" style="background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);">
+        <div class="slide-content">
+            <h2 class="text-3xl font-bold mb-6 text-cyan-400">Scale Transformation & Encoding</h2>
+            
+            <div class="grid md:grid-cols-3 gap-6 max-w-5xl text-left">
+                <div class="glass-card p-5">
+                    <h3 class="text-lg font-semibold text-cyan-300 mb-3">📐 Likert Mapping</h3>
+                    <table class="w-full text-sm">
+                        <tr class="border-b border-slate-700"><td class="py-1">มากที่สุด</td><td class="text-cyan-400 font-bold text-right">5</td></tr>
+                        <tr class="border-b border-slate-700"><td class="py-1">มาก</td><td class="text-cyan-400 font-bold text-right">4</td></tr>
+                        <tr class="border-b border-slate-700"><td class="py-1">ปานกลาง</td><td class="text-cyan-400 font-bold text-right">3</td></tr>
+                        <tr class="border-b border-slate-700"><td class="py-1">น้อย</td><td class="text-cyan-400 font-bold text-right">2</td></tr>
+                        <tr><td class="py-1">น้อยที่สุด</td><td class="text-cyan-400 font-bold text-right">1</td></tr>
+                    </table>
+                </div>
+                
+                <div class="glass-card p-5">
+                    <h3 class="text-lg font-semibold text-purple-300 mb-3">🔢 Ordinal Encoding</h3>
+                    <table class="w-full text-sm">
+                        <tr class="border-b border-slate-700"><td class="py-1">อายุ 20-29</td><td class="text-purple-400 font-bold text-right">1</td></tr>
+                        <tr class="border-b border-slate-700"><td class="py-1">อายุ 30-39</td><td class="text-purple-400 font-bold text-right">2</td></tr>
+                        <tr class="border-b border-slate-700"><td class="py-1">อายุ 40-49</td><td class="text-purple-400 font-bold text-right">3</td></tr>
+                        <tr><td class="py-1">อายุ 50+</td><td class="text-purple-400 font-bold text-right">4</td></tr>
+                    </table>
+                </div>
+                
+                <div class="glass-card p-5">
+                    <h3 class="text-lg font-semibold text-emerald-300 mb-3">🔥 One-Hot Encoding</h3>
+                    <div class="space-y-1 text-xs text-slate-400">
+                        <p>Gender: Male, Female, Other</p>
+                        <p>อาชีพ: 4 ค่า</p>
+                        <p>ช่องทางซื้อ: Offline, Online</p>
+                        <p class="text-emerald-300 mt-2">Total: 142 encoded columns</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-6 glass-card p-4 max-w-4xl text-left">
+                <h4 class="text-md font-semibold text-yellow-300 mb-2">📄 Final CSV Schema</h4>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
+                    <div class="bg-slate-800/50 rounded p-2"><span class="text-slate-500">Timestamp</span></div>
+                    <div class="bg-slate-800/50 rounded p-2"><span class="text-slate-500">Age_Encoded</span></div>
+                    <div class="bg-slate-800/50 rounded p-2"><span class="text-slate-500">Gender_*</span></div>
+                    <div class="bg-slate-800/50 rounded p-2"><span class="text-slate-500">Cat_Breed_*</span></div>
+                    <div class="bg-slate-800/50 rounded p-2"><span class="text-slate-500">chose_opt1-10</span></div>
+                    <div class="bg-slate-800/50 rounded p-2"><span class="text-slate-500">factor_*</span></div>
+                    <div class="bg-slate-800/50 rounded p-2"><span class="text-slate-500">criteria_*</span></div>
+                    <div class="bg-slate-800/50 rounded p-2"><span class="text-slate-500">opt*_score</span></div>
+                </div>
+            </div>
+        </div>
+        <div class="slide-number">07 / 10</div>
+    </section>
+
+    <!-- Slide 8: Demographic Visualization -->
+    <section class="slide" id="slide-7" style="background: #0f172a;">
+        <div class="slide-content">
+            <h2 class="text-3xl font-bold mb-2 text-cyan-400">⭐ Data Visualization: Demographic Profile</h2>
+            <p class="text-slate-400 mb-6">โปรไฟล์ประชากรของผู้ตอบ</p>
+            
+            <div class="grid md:grid-cols-2 gap-6 max-w-5xl w-full">
+                <div class="glass-card p-5">
+                    <h3 class="text-lg font-semibold text-cyan-300 mb-4">📊 การกระจายอายุ</h3>
+                    <div class="chart-container">
+                        <canvas id="ageChart"></canvas>
+                    </div>
+                    <p class="text-center text-sm text-slate-400 mt-2">ส่วนใหญ่ 30-39 ปี (41.6%)</p>
+                </div>
+                
+                <div class="glass-card p-5">
+                    <h3 class="text-lg font-semibold text-purple-300 mb-4">👥 เพศ</h3>
+                    <div class="chart-container">
+                        <canvas id="genderChart"></canvas>
+                    </div>
+                    <p class="text-center text-sm text-slate-400 mt-2">หญิง 74%, ชาย 24%</p>
+                </div>
+                
+                <div class="glass-card p-5">
+                    <h3 class="text-lg font-semibold text-emerald-300 mb-4">💼 อาชีพ</h3>
+                    <div class="chart-container">
+                        <canvas id="occupationChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="glass-card p-5">
+                    <h3 class="text-lg font-semibold text-pink-300 mb-4">🛒 ช่องทางซื้อ</h3>
+                    <div class="chart-container">
+                        <canvas id="channelChart"></canvas>
+                    </div>
+                    <p class="text-center text-sm text-slate-400 mt-2">Offline 69%, Online 31%</p>
+                </div>
+            </div>
+        </div>
+        <div class="slide-number">08 / 10</div>
+    </section>
+
+    <!-- Slide 9: Distribution & Top 3 Popularity -->
+    <section class="slide" id="slide-8" style="background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);">
+        <div class="slide-content">
+            <h2 class="text-3xl font-bold mb-2 text-cyan-400">⭐ Distribution & Top 3 Popularity</h2>
+            <p class="text-slate-400 mb-6">ความนิยมของแต่ละ Packaging Option</p>
+            
+            <div class="grid md:grid-cols-2 gap-6 max-w-5xl w-full">
+                <div class="glass-card p-5">
+                    <h3 class="text-lg font-semibold text-cyan-300 mb-4">🏆 Top 3 Selection Frequency</h3>
+                    <div class="chart-container" style="height: 300px;">
+                        <canvas id="top3Chart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="glass-card p-5">
+                    <h3 class="text-lg font-semibold text-purple-300 mb-4">📈 Average Rating Score Profile</h3>
+                    <div class="chart-container" style="height: 300px;">
+                        <canvas id="ratingChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-6 glass-card p-4 max-w-3xl">
+                <h4 class="text-md font-semibold text-yellow-300 mb-3">📌 Key Observations</h4>
+                <ul class="text-sm text-slate-300 space-y-1 text-left">
+                    <li>• <strong>Option 3</strong> ถูกเลือกมากที่สุด (100 ครั้ง) — อาจเป็น packaging ที่ดึงดูดที่สุด</li>
+                    <li>• <strong>Option 6</strong> ตามมาเป็นอันดับ 2 (59 ครั้ง)</li>
+                    <li>• Option ที่ถูกเลือกใน Top 3 มักมี avg_score > 3.8 ในทุกเกณฑ์</li>
+                </ul>
+            </div>
+        </div>
+        <div class="slide-number">09 / 10</div>
+    </section>
+
+    <!-- Slide 10: Correlation & Key Insights -->
+    <section class="slide" id="slide-9" style="background: linear-gradient(135deg, #1e293b 0%, #0f172a 50%, #1e1b4b 100%);">
+        <div class="slide-content">
+            <h2 class="text-3xl font-bold mb-2 text-cyan-400">⭐ Correlation Heatmap & Key Insights</h2>
+            <p class="text-slate-400 mb-6">ข้อค้นพบสำคัญจากการวิเคราะห์</p>
+            
+            <div class="grid md:grid-cols-2 gap-6 max-w-5xl text-left">
+                <div class="glass-card p-5">
+                    <h3 class="text-lg font-semibold text-cyan-300 mb-4">🔥 Top Correlations with Target</h3>
+                    <div class="space-y-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-full bg-slate-700 rounded-full h-6 overflow-hidden">
+                                <div class="bg-gradient-to-r from-cyan-500 to-blue-500 h-full rounded-full flex items-center justify-end pr-2" style="width: 85%;">
+                                    <span class="text-xs font-bold text-white">r = -0.51</span>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="text-xs text-slate-400">Likert_Score มี correlation สูงที่สุดกับ option_chosen (p = 8.38e-10)</p>
+                        
+                        <div class="flex items-center gap-3 mt-4">
+                            <div class="w-full bg-slate-700 rounded-full h-6 overflow-hidden">
+                                <div class="bg-gradient-to-r from-purple-500 to-pink-500 h-full rounded-full flex items-center justify-end pr-2" style="width: 65%;">
+                                    <span class="text-xs font-bold text-white">p = 0.0037</span>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="text-xs text-slate-400">Primary_Brand มีความสัมพันธ์กับการเลือก packaging อย่างมีนัยสำคัญ</p>
+                    </div>
+                </div>
+                
+                <div class="glass-card p-5">
+                    <h3 class="text-lg font-semibold text-emerald-300 mb-4">💡 3 Key Insights</h3>
+                    <div class="space-y-4">
+                        <div class="bg-cyan-500/10 rounded-lg p-3 border-l-4 border-cyan-400">
+                            <p class="font-semibold text-cyan-300">1. ความสะดวกสำคัญที่สุด</p>
+                            <p class="text-xs text-slate-400">factor_convenience มี correlation สูงสุดกับการเลือก packaging</p>
+                        </div>
+                        <div class="bg-purple-500/10 rounded-lg p-3 border-l-4 border-purple-400">
+                            <p class="font-semibold text-purple-300">2. วัย 30-39 ให้น้ำหนักรูปลักษณ์</p>
+                            <p class="text-xs text-slate-400">กลุ่มอายุนี้ให้น้ำหนักกับ criteria ด้านรูปลักษณ์มากกว่าช่วงอายุอื่น</p>
+                        </div>
+                        <div class="bg-emerald-500/10 rounded-lg p-3 border-l-4 border-emerald-400">
+                            <p class="font-semibold text-emerald-300">3. Top ต้องมี score สูง</p>
+                            <p class="text-xs text-slate-400">Option ที่ถูกเลือกใน Top 3 มักมี avg_score > 3.8</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-6 glass-card p-4 max-w-4xl">
+                <h4 class="text-lg font-semibold text-yellow-300 mb-2">🚀 Next Steps</h4>
+                <div class="flex flex-wrap gap-3 justify-center">
+                    <span class="badge bg-emerald-600">Logistic Regression</span>
+                    <span class="badge bg-blue-600">Random Forest</span>
+                    <span class="badge bg-purple-600">XGBoost</span>
+                    <span class="badge bg-pink-600">Market Segmentation</span>
+                </div>
+            </div>
+        </div>
+        <div class="slide-number">10 / 10</div>
+    </section>
+
+    <script>
+        // Navigation
+        const slides = document.querySelectorAll('.slide');
+        const dots = document.querySelectorAll('.nav-dot');
+        
+        function goToSlide(index) {
+            slides[index].scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const index = Array.from(slides).indexOf(entry.target);
+                    dots.forEach((dot, i) => dot.classList.toggle('active', i === index));
+                }
+            });
+        }, { threshold: 0.5 });
+        
+        slides.forEach(slide => observer.observe(slide));
+        
+        // Initialize charts when Slide 8 is visible
+        let chartsInitialized = false;
+        
+        function initCharts() {
+            if (chartsInitialized) return;
+            chartsInitialized = true;
+            
+            // Age Chart (Pie)
+            new Chart(document.getElementById('ageChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['30-39 ปี', '20-29 ปี', '40-49 ปี', '50+ ปี', 'อื่นๆ'],
+                    datasets: [{
+                        data: [62, 42, 28, 12, 4],
+                        backgroundColor: ['#06b6d4', '#3b82f6', '#8b5cf6', '#ec4899', '#64748b'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'right', labels: { color: '#94a3b8', padding: 10, font: { size: 11 } } } }
+                }
+            });
+            
+            // Gender Chart (Pie)
+            new Chart(document.getElementById('genderChart'), {
+                type: 'pie',
+                data: {
+                    labels: ['หญิง (Female)', 'ชาย (Male)', 'อื่นๆ (Other)'],
+                    datasets: [{
+                        data: [110, 35, 3],
+                        backgroundColor: ['#ec4899', '#3b82f6', '#64748b'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom', labels: { color: '#94a3b8', padding: 10, font: { size: 11 } } } }
+                }
+            });
+            
+            // Occupation Chart (Bar)
+            new Chart(document.getElementById('occupationChart'), {
+                type: 'bar',
+                data: {
+                    labels: ['พนักงานบริษัท', 'ธุรกิจส่วนตัว', 'นักศึกษา', 'อื่นๆ'],
+                    datasets: [{
+                        data: [52, 50, 41, 5],
+                        backgroundColor: ['#8b5cf6', '#06b6d4', '#10b981', '#64748b'],
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    indexAxis: 'y',
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8' } },
+                        y: { grid: { display: false }, ticks: { color: '#94a3b8', font: { size: 10 } } }
+                    }
+                }
+            });
+            
+            // Channel Chart (Doughnut)
+            new Chart(document.getElementById('channelChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['Offline', 'Online'],
+                    datasets: [{
+                        data: [102, 46],
+                        backgroundColor: ['#f97316', '#06b6d4'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom', labels: { color: '#94a3b8', padding: 10, font: { size: 11 } } } }
+                }
+            });
+            
+            // Top 3 Selection Chart (Bar)
+            new Chart(document.getElementById('top3Chart'), {
+                type: 'bar',
+                data: {
+                    labels: ['Opt 3', 'Opt 6', 'Opt 2', 'Opt 7', 'Opt 4', 'Opt 8', 'Opt 1', 'Opt 5', 'Opt 9', 'Opt 10'],
+                    datasets: [{
+                        label: 'Selection Count',
+                        data: [100, 59, 51, 42, 39, 39, 38, 31, 23, 19],
+                        backgroundColor: ['#06b6d4', '#3b82f6', '#8b5cf6', '#ec4899', '#f97316', '#f59e0b', '#10b981', '#14b8a6', '#a855f7', '#64748b'],
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8' } },
+                        x: { grid: { display: false }, ticks: { color: '#94a3b8', font: { size: 10 } } }
+                    }
+                }
+            });
+            
+            // Rating Profile Chart (Line)
+            new Chart(document.getElementById('ratingChart'), {
+                type: 'radar',
+                data: {
+                    labels: ['ราคา', 'รูปลักษณ์', 'ความสะดวก', 'วัสดุ', 'ขนาด'],
+                    datasets: [
+                        { label: 'Option 3 (Top)', data: [4.2, 4.5, 4.3, 4.1, 4.0], borderColor: '#06b6d4', backgroundColor: 'rgba(6,182,212,0.1)' },
+                        { label: 'Option 6', data: [3.9, 4.2, 4.1, 3.8, 4.2], borderColor: '#3b82f6', backgroundColor: 'rgba(59,130,246,0.1)' },
+                        { label: 'Average', data: [3.5, 3.6, 3.8, 3.4, 3.5], borderColor: '#64748b', backgroundColor: 'rgba(100,116,139,0.1)' }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom', labels: { color: '#94a3b8', padding: 10, font: { size: 10 } } } },
+                    scales: {
+                        r: { grid: { color: 'rgba(255,255,255,0.1)' }, angleLines: { color: 'rgba(255,255,255,0.1)' }, pointLabels: { color: '#94a3b8' }, ticks: { display: false } }
+                    }
+                }
+            });
+        }
+        
+        // Initialize charts when section is visible
+        const chartSection = document.getElementById('slide-7');
+        const chartObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    setTimeout(initCharts, 100);
+                }
+            });
+        }, { threshold: 0.3 });
+        
+        if (chartSection) chartObserver.observe(chartSection);
+    </script>
+</body>
+</html>

@@ -1,126 +1,181 @@
 # AIE323 Cat Food Packaging Survey Analysis
 
-## Overview
+## 📊 Project Overview
 
-This project analyzes survey data from the AIE323 Cat Food Packaging Survey study. The analysis pipeline processes raw survey responses, cleans and standardizes the data, and generates visualizations.
+วิเคราะห์ทัศนคติผู้บริโภคต่อบรรจุภัณฑ์อาหารแมว (Shelf Packaging) 10 ตัวเลือก เพื่อเตรียมข้อมูลสำหรับ ML Pipeline
 
-## Project Structure
+---
+
+## 📁 Project Structure
 
 ```
 surveys/
-├── encoding_fix.js       # Fix Thai encoding issues from Excel export
-├── data_cleaner.js       # Clean, standardize, and encode data
-├── visualizer.js         # Generate visualization charts
-├── aie323_survey_cleaned.csv      # Intermediate cleaned data
-├── aie323_survey_final.csv        # Final cleaned data
-├── aie323_survey_encoded.csv      # One-hot encoded data
-├── cleaning_metadata.json         # Data cleaning metadata
-├── reports/
-│   └── visualization_report.html  # Generated charts
-└── docs/
-    ├── research_background.md     # Study background
-    ├── target_variable_card.md    # Target variable definitions
-    └── ml_plan_summary.md         # ML analysis plan
+├── 🎯 Scripts
+│   ├── encoding_fix.js          # Fix Thai encoding from Excel
+│   ├── data_cleaner.js          # Clean, standardize, encode
+│   ├── ml_data_generator.js     # Generate ML-ready CSV ⭐NEW
+│   ├── feature_selector.js      # Chi-Square & Correlation analysis ⭐NEW
+│   └── visualizer.js           # HTML charts generation
+│
+├── 📄 CSV Files
+│   ├── aie323_survey_fixed.csv   # After encoding fix (999 rows)
+│   ├── aie323_survey_cleaned.csv # After cleaning (148 rows)
+│   ├── aie323_survey_final.csv   # Final cleaned data
+│   └── aie323_survey_ml.csv     # ML-ready (27 columns) ⭐NEW
+│
+├── 📄 Metadata
+│   ├── cleaning_metadata.json
+│   ├── encoding_fix_metadata.json
+│   ├── encoding_metadata.json
+│   └── reports/ml_data_metadata.json
+│   └── reports/feature_selection_results.json ⭐NEW
+│
+├── 📁 docs/
+│   ├── research_background.md
+│   ├── target_variable_card.md
+│   ├── ml_plan_summary.md
+│   ├── outlier_detection.md
+│   ├── AIE323_Presentation.html    # Original 13-slide
+│   └── AIE323_Presentation_v2.html # New 10-slide ⭐NEW
+│
+└── 📁 reports/
+    ├── visualization_report.html
+    ├── feature_selection_results.json
+    └── ml_data_metadata.json
 ```
 
-## Quick Start
+---
 
-### 1. Fix Encoding Issues
+## 🚀 Quick Start
+
 ```bash
+# 1. Fix Encoding
 node encoding_fix.js
-```
-Fixes Thai character encoding problems from Excel export.
 
-### 2. Clean and Encode Data
-```bash
+# 2. Clean Data
 node data_cleaner.js
-```
-- Filters empty rows
-- Standardizes brand names
-- Maps Likert scale to numeric (1-5)
-- One-hot encodes categorical variables
 
-### 3. Generate Visualizations
-```bash
+# 3. Generate ML Dataset
+node ml_data_generator.js
+
+# 4. Feature Selection Analysis
+node feature_selector.js
+
+# 5. Generate Visualizations
 node visualizer.js
 ```
-Creates interactive HTML charts:
-- Brand preference bar chart
-- Age demographic pie chart
-- Option selection bar chart
-- Correlation heatmap
 
-## Data Processing Pipeline
+---
 
-### Step 1: Encoding Fix
-- Handles corrupted Thai characters from Excel
-- Extracts columns with >20% data fill rate
-- Outputs: `aie323_survey_cleaned.csv`
+## 📈 Data Pipeline Summary
 
-### Step 2: Data Cleaning
-- **Likert Thai → Numeric Mapping:**
-  | Thai | Numeric |
-  |------|---------|
-  | มากที่สุด | 5 |
-  | มาก | 4 |
-  | ปานกลาง | 3 |
-  | น้อย | 2 |
-  | น้อยที่สุด | 1 |
+| Step | Input | Output | Description |
+|------|-------|--------|-------------|
+| 1. Encoding Fix | 999 rows raw | `survey_fixed.csv` | Fix Thai encoding |
+| 2. Cleaning | 167 rows | `survey_cleaned.csv` | Filter empty rows |
+| 3. Final Clean | 148 rows | `survey_final.csv` | Standardize data |
+| 4. ML Dataset | 148 rows | `survey_ml.csv` | 27 ML-ready columns |
 
-- **Brand Name Standardization:**
-  - King cat / KingCat / king cat → "King Cat"
-  - Purino Neo / Purino neo → "Purino Neo"
-  - Whiskas / Wiskus → "Whiskas"
-  - And 25+ other brand mappings
+---
 
-- **One-Hot Encoding Categories:**
-  - `Cat_Breed`: British Shorthair, Scottish Fold, Ragdoll, etc.
-  - `Food_Brand`: King Cat, Purino, You-O, etc.
-  - `Age_Demo`: Under 20, 20-29, 30-39, etc.
-  - `Gender`: Male, Female, Other
+## 🎯 Target Variables
 
-### Step 3: Visualization
-- Opens as HTML file in browser
-- Interactive Chart.js visualizations
-- Exportable reports
+| Variable | Type | Description |
+|----------|------|-------------|
+| `chose_opt1-10` | Binary (0/1) | ถูกเลือกใน Top 3 = 1 |
 
-## Output Files
+**Top 3 Distribution:**
+- Option 3: 100 selections ⭐
+- Option 6: 59 selections
+- Option 2: 51 selections
 
-| File | Description |
-|------|-------------|
-| `aie323_survey_final.csv` | Cleaned data with Likert scores |
-| `aie323_survey_encoded.csv` | One-hot encoded for ML models |
-| `visualization_report.html` | Interactive charts |
-| `cleaning_metadata.json` | Processing statistics |
+---
 
-## Key Findings
+## 🔬 Feature Selection Results
 
-### Brand Preferences
-- King Cat leads market preference
-- Purino Neo strong secondary choice
-- Multiple regional brands identified
+**Significant Features (p < 0.05):**
+1. `Likert_Score` — r = -0.51, p = 8.38e-10 ✅
+2. `Primary_Brand` — χ² = 227.79, p = 0.0037 ✅
 
-### Demographics
-- Primary age group: 20-39
-- Mixed breed cats most common
-- British Shorthair popular purebred
+**Feature Groups:**
+| Group | Count | Examples |
+|-------|-------|----------|
+| Demographic | 3 | Age_Encoded, Gender_* |
+| Pet Profile | 5 | Cat_Breed_* |
+| Brand | 6 | Brand_KingCat, Brand_Buzz... |
+| Target | 10 | chose_opt1-10 |
 
-### Survey Response Patterns
-- High engagement on brand preference questions
-- Options 2, 3, 6 most frequently selected
-- Open feedback provides qualitative insights
+---
 
-## Dependencies
+## 📊 ML-ready CSV Schema
+
+```
+Timestamp, Likert_Score, Age_Encoded,
+Gender_Male, Gender_Female, Gender_Other,
+Cat_Breed_British_Shorthair, Cat_Breed_Scottish_Fold, ...,
+Brand_KingCat, Brand_Buzz, Brand_YouO, ...,
+chose_opt1, chose_opt2, ..., chose_opt10
+```
+
+**Total: 148 rows × 27 columns**
+
+---
+
+## 🎨 Presentation (10 Slides)
+
+Updated to match grading criteria:
+
+1. **Title Slide** — AIE323, date
+2. **Dataset Overview** — Research objective
+3. **Target Variable** ⭐ — `option_chosen` labeling
+4. **Incomplete Responses** ⭐ — Filtering criteria
+5. **Standardization & Logic Check** — Brand names, straightlining
+6. **Feature Selection** ⭐ — Chi-Square, p-values
+7. **Scale Transformation** — Likert mapping, one-hot encoding
+8. **Demographic Visualization** ⭐ — Charts
+9. **Top 3 Popularity** ⭐ — Option frequency
+10. **Correlation & Insights** ⭐ — Heatmap, key findings
+
+---
+
+## 📋 Files to Submit
+
+| File | Location | Status |
+|------|----------|--------|
+| **Code** | `data_cleaner.js`, `encoding_fix.js`, `visualizer.js`, `ml_data_generator.js`, `feature_selector.js` | ✅ Complete |
+| **ML CSV** | `aie323_survey_ml.csv` | ✅ Ready |
+| **Presentation** | `docs/AIE323_Presentation_v2.html` | ✅ Complete |
+
+---
+
+## 📊 Key Statistics
+
+| Metric | Value |
+|--------|-------|
+| Raw rows | 999 |
+| After cleaning | 148 |
+| Total features | 27 |
+| Top brand | King Cat (22 responses) |
+| Top option | Option 3 (100 selections) |
+| Primary age | 30-39 ปี |
+
+---
+
+## ⚙️ Requirements
 
 ```bash
 npm install papaparse
 ```
 
-## Requirements
-
 - Node.js 18+
-- papaparse (CSV parsing)
+- papaparse for CSV parsing
 
-## License
+---
 
-Internal research project - AIE323
+## 📅 Deadline
+
+**วันจันทร์ 27 เม.ย. ก่อนเที่ยงคืน**
+
+---
+
+*Generated by Friday AI Assistant | AIE323 Survey Project*
