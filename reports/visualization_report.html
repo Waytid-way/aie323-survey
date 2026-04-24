@@ -4,544 +4,279 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AIE323 Cat Food Survey - Visualization Report</title>
+    <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-    <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            padding: 20px;
-        }
-        .container {
-            max-width: 1400px;
-            margin: 0 auto;
-        }
-        header {
-            background: white;
-            border-radius: 16px;
-            padding: 30px;
-            margin-bottom: 30px;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
-            text-align: center;
-        }
-        h1 {
-            color: #2d3748;
-            font-size: 2rem;
-            margin-bottom: 10px;
-        }
-        .subtitle {
-            color: #718096;
-            font-size: 1.1rem;
-        }
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 20px;
-            margin-bottom: 30px;
-        }
-        .stat-card {
-            background: white;
-            border-radius: 12px;
-            padding: 20px;
-            text-align: center;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
-        }
-        .stat-value {
-            font-size: 2.5rem;
-            font-weight: 700;
-            color: #667eea;
-        }
-        .stat-label {
-            color: #718096;
-            font-size: 0.9rem;
-            margin-top: 5px;
-        }
-        .charts-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
-            gap: 30px;
-        }
-        .chart-container {
-            background: white;
-            border-radius: 16px;
-            padding: 25px;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
-        }
-        .chart-container h3 {
-            color: #2d3748;
-            margin-bottom: 20px;
-            font-size: 1.2rem;
-            border-bottom: 2px solid #667eea;
-            padding-bottom: 10px;
-        }
-        .chart-wrapper {
-            position: relative;
-            height: 300px;
-            margin-bottom: 20px;
-        }
-        .pie-wrapper {
-            max-width: 350px;
-            margin: 0 auto;
-        }
-        .heatmap-container {
-            grid-column: 1 / -1;
-        }
-        .heatmap-wrapper {
-            overflow-x: auto;
-        }
-        .heatmap table {
-            border-collapse: collapse;
-            width: 100%;
-        }
-        .heatmap th, .heatmap td {
-            padding: 12px 15px;
-            text-align: center;
-            font-size: 0.85rem;
-            min-width: 60px;
-        }
-        .heatmap th {
-            background: #f7fafc;
-            font-weight: 600;
-            color: #2d3748;
-        }
-        .heatmap td {
-            color: #1a202c;
-            font-weight: 500;
-        }
-        .heatmap-legend {
-            display: flex;
-            justify-content: center;
-            gap: 30px;
-            margin-top: 15px;
-            font-size: 0.9rem;
-        }
-        .heatmap-legend .negative { color: #e74c3c; }
-        .heatmap-legend .neutral { color: #95a5a6; }
-        .heatmap-legend .positive { color: #2ecc71; }
-        .heatmap-legend .low { color: #95a5a6; }
-        .heatmap-legend .high { color: #667eea; }
-        .crosstab-description {
-            color: #718096;
-            font-size: 0.9rem;
-            margin-bottom: 15px;
-            text-align: center;
-        }
-        .crosstab-wrapper {
-            overflow-x: auto;
-        }
-        .heatmap.crosstab th, .heatmap.crosstab td {
-            padding: 10px 12px;
-            min-width: 70px;
-            text-align: center;
-        }
-        .heatmap.crosstab th:first-child {
-            text-align: left;
-            min-width: 100px;
-        }
-        .heatmap.crosstab .row-total,
-        .heatmap.crosstab .col-total {
-            background: #edf2f7 !important;
-            font-weight: 700;
-        }
-        .heatmap.crosstab .grand-total {
-            background: #667eea !important;
-            color: white !important;
-            font-weight: 700;
-        }
-        .chart-legend {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            justify-content: center;
-        }
-        .legend-item {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 0.85rem;
-        }
-        .legend-color {
-            width: 14px;
-            height: 14px;
-            border-radius: 3px;
-        }
-        .legend-value {
-            color: #718096;
-        }
-        .chart-data {
-            max-height: 200px;
-            overflow-y: auto;
-            margin-top: 15px;
-        }
-        .chart-data table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 0.85rem;
-        }
-        .chart-data th, .chart-data td {
-            padding: 8px 12px;
-            text-align: left;
-            border-bottom: 1px solid #e2e8f0;
-        }
-        .chart-data th {
-            background: #f7fafc;
-            font-weight: 600;
-        }
-        footer {
-            text-align: center;
-            color: white;
-            margin-top: 30px;
-            padding: 20px;
-            opacity: 0.9;
-        }
-        @media (max-width: 768px) {
-            .charts-grid {
-                grid-template-columns: 1fr;
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        brand: { 50: '#f0f5ff', 100: '#e5edff', 500: '#667eea', 600: '#5a67d8', 900: '#2d3748' }
+                    }
+                }
             }
-            h1 { font-size: 1.5rem; }
         }
+    </script>
+    <style>
+        body {
+            background-color: #f8fafc;
+            background-image: radial-gradient(#e2e8f0 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            border-radius: 1rem;
+        }
+        .chart-container { position: relative; height: 320px; width: 100%; }
+        .custom-scrollbar::-webkit-scrollbar { height: 8px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .fade-in { animation: fadeIn 0.6s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
     </style>
 </head>
-<body>
-    <div class="container">
-        <header>
-            <h1>🐱 AIE323 Cat Food Packaging Survey Analysis</h1>
-            <p class="subtitle">Visualization Report - Brand Preferences & Demographics</p>
+<body class="text-slate-800 antialiased min-h-screen pb-12">
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
+        <!-- Header -->
+        <header class="glass-card p-8 mb-8 text-center relative overflow-hidden fade-in">
+            <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500"></div>
+            <h1 class="text-3xl md:text-4xl font-bold text-slate-900 mb-2 flex items-center justify-center gap-3">
+                <i class="fa-solid fa-cat text-indigo-500"></i>
+                Cat Food Packaging Survey
+            </h1>
+            <p class="text-slate-500 text-lg">AIE323 Market Research Analysis</p>
         </header>
         
-        <div class="stats-grid">
-            <div class="stat-card">
-                <div class="stat-value">139</div>
-                <div class="stat-label">Total Responses</div>
+        <!-- KPI Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <div class="glass-card p-6 flex items-center gap-4 transition-all hover:-translate-y-1 hover:shadow-lg fade-in">
+                <div class="w-14 h-14 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 text-2xl">
+                    <i class="fa-solid fa-users"></i>
+                </div>
+                <div>
+                    <div class="text-3xl font-bold text-slate-800">148</div>
+                    <div class="text-sm text-slate-500 font-medium">Total Responses</div>
+                </div>
             </div>
-            <div class="stat-card">
-                <div class="stat-value">66</div>
-                <div class="stat-label">Brands Identified</div>
+            
+            <div class="glass-card p-6 flex items-center gap-4 transition-all hover:-translate-y-1 hover:shadow-lg fade-in" style="animation-delay: 0.1s">
+                <div class="w-14 h-14 rounded-full bg-purple-100 flex items-center justify-center text-purple-600 text-2xl">
+                    <i class="fa-solid fa-tags"></i>
+                </div>
+                <div>
+                    <div class="text-3xl font-bold text-slate-800">66</div>
+                    <div class="text-sm text-slate-500 font-medium">Brands Identified</div>
+                </div>
             </div>
-            <div class="stat-card">
-                <div class="stat-value">7</div>
-                <div class="stat-label">Age Groups</div>
+            
+            <div class="glass-card p-6 flex items-center gap-4 transition-all hover:-translate-y-1 hover:shadow-lg fade-in" style="animation-delay: 0.2s">
+                <div class="w-14 h-14 rounded-full bg-pink-100 flex items-center justify-center text-pink-600 text-2xl">
+                    <i class="fa-solid fa-heart"></i>
+                </div>
+                <div>
+                    <div class="text-xl font-bold text-slate-800">King Cat</div>
+                    <div class="text-sm text-slate-500 font-medium">Top Brand (24)</div>
+                </div>
             </div>
-            <div class="stat-card">
-                <div class="stat-value">50</div>
-                <div class="stat-label">Cat Breeds</div>
+            
+            <div class="glass-card p-6 flex items-center gap-4 transition-all hover:-translate-y-1 hover:shadow-lg fade-in" style="animation-delay: 0.3s">
+                <div class="w-14 h-14 rounded-full bg-green-100 flex items-center justify-center text-green-600 text-2xl">
+                    <i class="fa-solid fa-chart-pie"></i>
+                </div>
+                <div>
+                    <div class="text-3xl font-bold text-slate-800">53</div>
+                    <div class="text-sm text-slate-500 font-medium">Cat Breeds</div>
+                </div>
             </div>
         </div>
         
-        <div class="charts-grid">
-            <div class="chart-container">
-                <h3>📊 Brand Preference Distribution</h3>
-                <div class="chart-wrapper">
+        <!-- Charts Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+            <!-- Brand Preference Chart -->
+            <div class="glass-card p-6 fade-in" style="animation-delay: 0.4s">
+                <h2 class="text-xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-ranking-star text-indigo-500"></i>
+                    Brand Preference
+                </h2>
+                <div class="chart-container">
                     <canvas id="brandChart"></canvas>
                 </div>
-                <div class="chart-legend">
-                    
-                            <div class="legend-item">
-                                <span class="legend-color" style="background: #FF6384"></span>
-                                <span class="legend-label">King Cat</span>
-                                <span class="legend-value">24</span>
-                            </div>
-                        
-                            <div class="legend-item">
-                                <span class="legend-color" style="background: #36A2EB"></span>
-                                <span class="legend-label">Buzz</span>
-                                <span class="legend-value">14</span>
-                            </div>
-                        
-                            <div class="legend-item">
-                                <span class="legend-color" style="background: #FFCE56"></span>
-                                <span class="legend-label">You-O</span>
-                                <span class="legend-value">9</span>
-                            </div>
-                        
-                            <div class="legend-item">
-                                <span class="legend-color" style="background: #4BC0C0"></span>
-                                <span class="legend-label">Whiskas</span>
-                                <span class="legend-value">7</span>
-                            </div>
-                        
-                            <div class="legend-item">
-                                <span class="legend-color" style="background: #9966FF"></span>
-                                <span class="legend-label">Purino</span>
-                                <span class="legend-value">7</span>
-                            </div>
-                        
+            </div>
+            
+            <!-- Age Distribution Chart -->
+            <div class="glass-card p-6 fade-in" style="animation-delay: 0.5s">
+                <h2 class="text-xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-users-gear text-purple-500"></i>
+                    Age Demographics
+                </h2>
+                <div class="chart-container">
+                    <canvas id="ageChart"></canvas>
                 </div>
             </div>
             
-            <div class="chart-container">
-                <h3>👥 Age Demographic Distribution</h3>
-                <div class="chart-wrapper pie-wrapper">
-                    <canvas id="agePie"></canvas>
-                </div>
-            </div>
-            
-            <div class="chart-container">
-                <h3>📋 Option Selection Frequency</h3>
-                <div class="chart-wrapper">
+            <!-- Option Selection Chart -->
+            <div class="glass-card p-6 fade-in" style="animation-delay: 0.6s">
+                <h2 class="text-xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-list-check text-pink-500"></i>
+                    Option Selection
+                </h2>
+                <div class="chart-container">
                     <canvas id="optionChart"></canvas>
                 </div>
             </div>
             
-            <div class="chart-container">
-                <h3>🐈 Cat Breed Distribution</h3>
-                <div class="chart-wrapper">
+            <!-- Cat Breeds Chart -->
+            <div class="glass-card p-6 fade-in" style="animation-delay: 0.7s">
+                <h2 class="text-xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-cat text-green-500"></i>
+                    Cat Breeds
+                </h2>
+                <div class="chart-container">
                     <canvas id="breedChart"></canvas>
                 </div>
             </div>
-            
-            
-    <div class="chart-container heatmap-container">
-        <h3>📊 Age Group × Food Brand Cross-tabulation</h3>
-        <p class="crosstab-description">Count of respondents by age group and primary brand preference</p>
-        <div class="heatmap-wrapper crosstab-wrapper">
-            <table class="heatmap crosstab">
-                <thead>
-                    <tr>
-                        <th>Age  Brand</th>
-                        <th>Buzz</th><th>??? ????????</th><th>Purino Neo</th><th>Cat</th><th>Purino</th><th>Projen</th><th>Whiskas</th><th>?????????? ??????????????????</th>
-                        <th>Total</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    
-                        <tr>
-                            <th>+</th>
-                            <td style="background: rgba(102, 126, 234, 1); font-weight: 600">1</td><td style="background: #f7fafc; font-weight: 400">-</td><td style="background: #f7fafc; font-weight: 400">-</td><td style="background: #f7fafc; font-weight: 400">-</td><td style="background: #f7fafc; font-weight: 400">-</td><td style="background: #f7fafc; font-weight: 400">-</td><td style="background: #f7fafc; font-weight: 400">-</td><td style="background: #f7fafc; font-weight: 400">-</td>
-                            <td class="row-total">1</td>
-                        </tr>
-                        
-                        <tr>
-                            <th>,</th>
-                            <td style="background: #f7fafc; font-weight: 400">-</td><td style="background: rgba(102, 126, 234, 1); font-weight: 600">1</td><td style="background: #f7fafc; font-weight: 400">-</td><td style="background: #f7fafc; font-weight: 400">-</td><td style="background: #f7fafc; font-weight: 400">-</td><td style="background: #f7fafc; font-weight: 400">-</td><td style="background: #f7fafc; font-weight: 400">-</td><td style="background: #f7fafc; font-weight: 400">-</td>
-                            <td class="row-total">1</td>
-                        </tr>
-                        
-                        <tr>
-                            <th>/</th>
-                            <td style="background: #f7fafc; font-weight: 400">-</td><td style="background: #f7fafc; font-weight: 400">-</td><td style="background: rgba(102, 126, 234, 1); font-weight: 600">1</td><td style="background: rgba(102, 126, 234, 1); font-weight: 600">1</td><td style="background: rgba(102, 126, 234, 1); font-weight: 600">1</td><td style="background: #f7fafc; font-weight: 400">-</td><td style="background: #f7fafc; font-weight: 400">-</td><td style="background: #f7fafc; font-weight: 400">-</td>
-                            <td class="row-total">3</td>
-                        </tr>
-                        
-                        <tr>
-                            <th>=</th>
-                            <td style="background: #f7fafc; font-weight: 400">-</td><td style="background: #f7fafc; font-weight: 400">-</td><td style="background: #f7fafc; font-weight: 400">-</td><td style="background: #f7fafc; font-weight: 400">-</td><td style="background: #f7fafc; font-weight: 400">-</td><td style="background: rgba(102, 126, 234, 1); font-weight: 600">1</td><td style="background: #f7fafc; font-weight: 400">-</td><td style="background: #f7fafc; font-weight: 400">-</td>
-                            <td class="row-total">1</td>
-                        </tr>
-                        
-                        <tr>
-                            <th>Best friend</th>
-                            <td style="background: #f7fafc; font-weight: 400">-</td><td style="background: #f7fafc; font-weight: 400">-</td><td style="background: #f7fafc; font-weight: 400">-</td><td style="background: #f7fafc; font-weight: 400">-</td><td style="background: #f7fafc; font-weight: 400">-</td><td style="background: #f7fafc; font-weight: 400">-</td><td style="background: rgba(102, 126, 234, 1); font-weight: 600">1</td><td style="background: #f7fafc; font-weight: 400">-</td>
-                            <td class="row-total">1</td>
-                        </tr>
-                        
-                        <tr>
-                            <th>Family member</th>
-                            <td style="background: #f7fafc; font-weight: 400">-</td><td style="background: #f7fafc; font-weight: 400">-</td><td style="background: #f7fafc; font-weight: 400">-</td><td style="background: #f7fafc; font-weight: 400">-</td><td style="background: #f7fafc; font-weight: 400">-</td><td style="background: #f7fafc; font-weight: 400">-</td><td style="background: #f7fafc; font-weight: 400">-</td><td style="background: rgba(102, 126, 234, 1); font-weight: 600">1</td>
-                            <td class="row-total">1</td>
-                        </tr>
-                        
-                        <tr>
-                            <th>everything, unconditional love</th>
-                            <td style="background: rgba(102, 126, 234, 1); font-weight: 600">1</td><td style="background: #f7fafc; font-weight: 400">-</td><td style="background: #f7fafc; font-weight: 400">-</td><td style="background: #f7fafc; font-weight: 400">-</td><td style="background: #f7fafc; font-weight: 400">-</td><td style="background: #f7fafc; font-weight: 400">-</td><td style="background: #f7fafc; font-weight: 400">-</td><td style="background: #f7fafc; font-weight: 400">-</td>
-                            <td class="row-total">1</td>
-                        </tr>
-                        
-                </tbody>
-                <tfoot>
-                    <tr>
-                        <th>Total</th>
-                        <td class="col-total">2</td><td class="col-total">1</td><td class="col-total">1</td><td class="col-total">1</td><td class="col-total">1</td><td class="col-total">1</td><td class="col-total">1</td><td class="col-total">1</td>
-                        <td class="grand-total">9</td>
-                    </tr>
-                </tfoot>
-            </table>
-        </div>
-        <div class="heatmap-legend">
-            <span class="low">0 ← Low</span>
-            <span class="neutral">Frequency</span>
-            <span class="high">High → 1</span>
-        </div>
-    </div>
-    
-            
-            <div class="chart-container heatmap-container">
-                
-    <div class="chart-container heatmap-container">
-        <h3>Correlation Heatmap</h3>
-        <div class="heatmap-wrapper">
-            <table class="heatmap">
-                <thead>
-                    <tr><th></th><th>Brand</th><th>Breed</th><th>Age</th><th>Likert</th></tr>
-                </thead>
-                <tbody>
-                    
-                        <tr>
-                            <th>Brand</th>
-                            <td style="background: rgba(46, 204, 113, 1)">1.00</td><td style="background: rgba(46, 204, 113, 0.299254206446153)">0.30</td><td style="background: rgba(46, 204, 113, 0.21438788290440974)">0.21</td><td style="background: rgba(46, 204, 113, 7.104232102038281e-17)">0.00</td>
-                        </tr>
-                    
-                        <tr>
-                            <th>Breed</th>
-                            <td style="background: rgba(46, 204, 113, 0.299254206446153)">0.30</td><td style="background: rgba(46, 204, 113, 1)">1.00</td><td style="background: rgba(46, 204, 113, 0.26054249363041093)">0.26</td><td style="background: rgba(46, 204, 113, 3.052648271835048e-16)">0.00</td>
-                        </tr>
-                    
-                        <tr>
-                            <th>Age</th>
-                            <td style="background: rgba(46, 204, 113, 0.21438788290440974)">0.21</td><td style="background: rgba(46, 204, 113, 0.26054249363041093)">0.26</td><td style="background: rgba(46, 204, 113, 1)">1.00</td><td style="background: rgba(46, 204, 113, 3.639366373843311e-16)">0.00</td>
-                        </tr>
-                    
-                        <tr>
-                            <th>Likert</th>
-                            <td style="background: rgba(46, 204, 113, 7.104232102038281e-17)">0.00</td><td style="background: rgba(46, 204, 113, 3.052648271835048e-16)">0.00</td><td style="background: rgba(46, 204, 113, 3.639366373843311e-16)">0.00</td><td style="background: rgba(231, 76, 60, 0)">0.00</td>
-                        </tr>
-                    
-                </tbody>
-            </table>
-        </div>
-        <div class="heatmap-legend">
-            <span class="negative">-1.0 ← Negative</span>
-            <span class="neutral">0.0</span>
-            <span class="positive">Positive → +1.0</span>
-        </div>
-    </div>
-    
-            </div>
         </div>
         
-        <footer>
-            <p>Generated by Friday Survey Analysis System</p>
-            <p>2026-04-23T17:23:26.729Z</p>
+        <!-- Cross-tab Section -->
+        <div class="glass-card p-6 mb-8 fade-in" style="animation-delay: 0.8s">
+            <h2 class="text-xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+                <i class="fa-solid fa-table-cells text-orange-500"></i>
+                Age × Brand Cross-tabulation
+            </h2>
+            <div class="overflow-x-auto custom-scrollbar">
+        <table class="w-full text-sm">
+            <thead>
+                <tr class="bg-slate-100">
+                    <th class="px-4 py-3 text-left font-semibold text-slate-600">Age \ Brand</th><th class="px-3 py-3 text-center font-semibold text-slate-600 whitespace-nowrap">??? ????????</th><th class="px-3 py-3 text-center font-semibold text-slate-600 whitespace-nowrap">?????????? ??????????????????</th><th class="px-3 py-3 text-center font-semibold text-slate-600 whitespace-nowrap">Buzz</th><th class="px-3 py-3 text-center font-semibold text-slate-600 whitespace-nowrap">Cat</th><th class="px-3 py-3 text-center font-semibold text-slate-600 whitespace-nowrap">Projen</th><th class="px-3 py-3 text-center font-semibold text-slate-600 whitespace-nowrap">Purino</th><th class="px-3 py-3 text-center font-semibold text-slate-600 whitespace-nowrap">Purino Neo</th><th class="px-3 py-3 text-center font-semibold text-slate-600 whitespace-nowrap">Whiskas</th><th class="px-4 py-3 text-center font-semibold text-slate-600 bg-slate-200">Total</th></tr></thead><tbody><tr class="border-b border-slate-100 hover:bg-indigo-50 transition-colors">
+            <td class="px-4 py-3 font-medium text-slate-700">+</td><td class="px-3 py-3 text-center text-slate-700 font-medium" style="background: rgba(241, 245, 249, 1)">-</td><td class="px-3 py-3 text-center text-slate-700 font-medium" style="background: rgba(241, 245, 249, 1)">-</td><td class="px-3 py-3 text-center text-white font-medium" style="background: rgba(102, 126, 234, 1)">1</td><td class="px-3 py-3 text-center text-slate-700 font-medium" style="background: rgba(241, 245, 249, 1)">-</td><td class="px-3 py-3 text-center text-slate-700 font-medium" style="background: rgba(241, 245, 249, 1)">-</td><td class="px-3 py-3 text-center text-slate-700 font-medium" style="background: rgba(241, 245, 249, 1)">-</td><td class="px-3 py-3 text-center text-slate-700 font-medium" style="background: rgba(241, 245, 249, 1)">-</td><td class="px-3 py-3 text-center text-slate-700 font-medium" style="background: rgba(241, 245, 249, 1)">-</td><td class="px-4 py-3 text-center font-bold text-slate-800 bg-slate-100">1</td></tr><tr class="border-b border-slate-100 hover:bg-indigo-50 transition-colors">
+            <td class="px-4 py-3 font-medium text-slate-700">,</td><td class="px-3 py-3 text-center text-white font-medium" style="background: rgba(102, 126, 234, 1)">1</td><td class="px-3 py-3 text-center text-slate-700 font-medium" style="background: rgba(241, 245, 249, 1)">-</td><td class="px-3 py-3 text-center text-slate-700 font-medium" style="background: rgba(241, 245, 249, 1)">-</td><td class="px-3 py-3 text-center text-slate-700 font-medium" style="background: rgba(241, 245, 249, 1)">-</td><td class="px-3 py-3 text-center text-slate-700 font-medium" style="background: rgba(241, 245, 249, 1)">-</td><td class="px-3 py-3 text-center text-slate-700 font-medium" style="background: rgba(241, 245, 249, 1)">-</td><td class="px-3 py-3 text-center text-slate-700 font-medium" style="background: rgba(241, 245, 249, 1)">-</td><td class="px-3 py-3 text-center text-slate-700 font-medium" style="background: rgba(241, 245, 249, 1)">-</td><td class="px-4 py-3 text-center font-bold text-slate-800 bg-slate-100">1</td></tr><tr class="border-b border-slate-100 hover:bg-indigo-50 transition-colors">
+            <td class="px-4 py-3 font-medium text-slate-700">/</td><td class="px-3 py-3 text-center text-slate-700 font-medium" style="background: rgba(241, 245, 249, 1)">-</td><td class="px-3 py-3 text-center text-slate-700 font-medium" style="background: rgba(241, 245, 249, 1)">-</td><td class="px-3 py-3 text-center text-slate-700 font-medium" style="background: rgba(241, 245, 249, 1)">-</td><td class="px-3 py-3 text-center text-white font-medium" style="background: rgba(102, 126, 234, 1)">1</td><td class="px-3 py-3 text-center text-slate-700 font-medium" style="background: rgba(241, 245, 249, 1)">-</td><td class="px-3 py-3 text-center text-white font-medium" style="background: rgba(102, 126, 234, 1)">1</td><td class="px-3 py-3 text-center text-white font-medium" style="background: rgba(102, 126, 234, 1)">1</td><td class="px-3 py-3 text-center text-slate-700 font-medium" style="background: rgba(241, 245, 249, 1)">-</td><td class="px-4 py-3 text-center font-bold text-slate-800 bg-slate-100">3</td></tr><tr class="border-b border-slate-100 hover:bg-indigo-50 transition-colors">
+            <td class="px-4 py-3 font-medium text-slate-700">=</td><td class="px-3 py-3 text-center text-slate-700 font-medium" style="background: rgba(241, 245, 249, 1)">-</td><td class="px-3 py-3 text-center text-slate-700 font-medium" style="background: rgba(241, 245, 249, 1)">-</td><td class="px-3 py-3 text-center text-slate-700 font-medium" style="background: rgba(241, 245, 249, 1)">-</td><td class="px-3 py-3 text-center text-slate-700 font-medium" style="background: rgba(241, 245, 249, 1)">-</td><td class="px-3 py-3 text-center text-white font-medium" style="background: rgba(102, 126, 234, 1)">1</td><td class="px-3 py-3 text-center text-slate-700 font-medium" style="background: rgba(241, 245, 249, 1)">-</td><td class="px-3 py-3 text-center text-slate-700 font-medium" style="background: rgba(241, 245, 249, 1)">-</td><td class="px-3 py-3 text-center text-slate-700 font-medium" style="background: rgba(241, 245, 249, 1)">-</td><td class="px-4 py-3 text-center font-bold text-slate-800 bg-slate-100">1</td></tr><tr class="border-b border-slate-100 hover:bg-indigo-50 transition-colors">
+            <td class="px-4 py-3 font-medium text-slate-700">Best friend</td><td class="px-3 py-3 text-center text-slate-700 font-medium" style="background: rgba(241, 245, 249, 1)">-</td><td class="px-3 py-3 text-center text-slate-700 font-medium" style="background: rgba(241, 245, 249, 1)">-</td><td class="px-3 py-3 text-center text-slate-700 font-medium" style="background: rgba(241, 245, 249, 1)">-</td><td class="px-3 py-3 text-center text-slate-700 font-medium" style="background: rgba(241, 245, 249, 1)">-</td><td class="px-3 py-3 text-center text-slate-700 font-medium" style="background: rgba(241, 245, 249, 1)">-</td><td class="px-3 py-3 text-center text-slate-700 font-medium" style="background: rgba(241, 245, 249, 1)">-</td><td class="px-3 py-3 text-center text-slate-700 font-medium" style="background: rgba(241, 245, 249, 1)">-</td><td class="px-3 py-3 text-center text-white font-medium" style="background: rgba(102, 126, 234, 1)">1</td><td class="px-4 py-3 text-center font-bold text-slate-800 bg-slate-100">1</td></tr><tr class="border-b border-slate-100 hover:bg-indigo-50 transition-colors">
+            <td class="px-4 py-3 font-medium text-slate-700">Family member</td><td class="px-3 py-3 text-center text-slate-700 font-medium" style="background: rgba(241, 245, 249, 1)">-</td><td class="px-3 py-3 text-center text-white font-medium" style="background: rgba(102, 126, 234, 1)">1</td><td class="px-3 py-3 text-center text-slate-700 font-medium" style="background: rgba(241, 245, 249, 1)">-</td><td class="px-3 py-3 text-center text-slate-700 font-medium" style="background: rgba(241, 245, 249, 1)">-</td><td class="px-3 py-3 text-center text-slate-700 font-medium" style="background: rgba(241, 245, 249, 1)">-</td><td class="px-3 py-3 text-center text-slate-700 font-medium" style="background: rgba(241, 245, 249, 1)">-</td><td class="px-3 py-3 text-center text-slate-700 font-medium" style="background: rgba(241, 245, 249, 1)">-</td><td class="px-3 py-3 text-center text-slate-700 font-medium" style="background: rgba(241, 245, 249, 1)">-</td><td class="px-4 py-3 text-center font-bold text-slate-800 bg-slate-100">1</td></tr><tr class="border-b border-slate-100 hover:bg-indigo-50 transition-colors">
+            <td class="px-4 py-3 font-medium text-slate-700">everything, unconditional love</td><td class="px-3 py-3 text-center text-slate-700 font-medium" style="background: rgba(241, 245, 249, 1)">-</td><td class="px-3 py-3 text-center text-slate-700 font-medium" style="background: rgba(241, 245, 249, 1)">-</td><td class="px-3 py-3 text-center text-white font-medium" style="background: rgba(102, 126, 234, 1)">1</td><td class="px-3 py-3 text-center text-slate-700 font-medium" style="background: rgba(241, 245, 249, 1)">-</td><td class="px-3 py-3 text-center text-slate-700 font-medium" style="background: rgba(241, 245, 249, 1)">-</td><td class="px-3 py-3 text-center text-slate-700 font-medium" style="background: rgba(241, 245, 249, 1)">-</td><td class="px-3 py-3 text-center text-slate-700 font-medium" style="background: rgba(241, 245, 249, 1)">-</td><td class="px-3 py-3 text-center text-slate-700 font-medium" style="background: rgba(241, 245, 249, 1)">-</td><td class="px-4 py-3 text-center font-bold text-slate-800 bg-slate-100">1</td></tr><tr class="bg-slate-200 font-bold">
+        <td class="px-4 py-3 text-slate-800">Total</td><td class="px-3 py-3 text-center text-slate-800">1</td><td class="px-3 py-3 text-center text-slate-800">1</td><td class="px-3 py-3 text-center text-slate-800">2</td><td class="px-3 py-3 text-center text-slate-800">1</td><td class="px-3 py-3 text-center text-slate-800">1</td><td class="px-3 py-3 text-center text-slate-800">1</td><td class="px-3 py-3 text-center text-slate-800">1</td><td class="px-3 py-3 text-center text-slate-800">1</td><td class="px-4 py-3 text-center text-indigo-700 bg-indigo-100">9</td></tr></tbody></table></div>
+        </div>
+        
+        <!-- Footer -->
+        <footer class="text-center text-slate-500 text-sm">
+            <p>Generated by Friday AI Assistant | AIE323 Cat Food Survey Analysis</p>
+            <p class="mt-1">April 24, 2026</p>
         </footer>
     </div>
-    
+
     <script>
-        // Chart.js default configuration
-        Chart.defaults.font.family = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
-        Chart.defaults.color = '#718096';
-        
-        // Brand Chart
+        // Chart.js Initialization
         const brandCtx = document.getElementById('brandChart').getContext('2d');
-        const brandLabels = ["King Cat","Pray","Projen","You-O","Meo","?????????? ??????????????????","Whiskas","????????? / ????????","Purino","?????? ?????????????????","Buzz","Purino Neo","Friskies","Felipro","??????????????????????????????? ????????????????????????","Katival","??????? ????????? ?????????","?????? ?????????????????????? ???????????????? ?????????????? ?????? ????????????????????????????????????????????","Canagan","Neez+","Lifemate ??????????????????????????????????????????? ??????????? ?????? minimal ????? premium","?????? ??????","?????? ???????????????????????? ????????????????????????????????????????????????????????????????","Taste of the wild","???? ?????????????? ??????????? ??????","?????????? vif ????????????????? ????????????","Kingkat","Regalos ??????????????????????? ???????????????????????","Will�s","Mekko ???????????????????????????","Cat","???? ????? ?????????????","???????? ??????????????????????","??? ??? ????????????? ci ?????????????????????????????????????????","Solid ????????????","???? ????? ???????????????? ??? ????????","?????? ??????????? ??????? ????????????????????","????????? ?????????????","???? ????????????????????????","???????? ?????????? ???????????????? ?????","?????? ??????????????????????? ??????????????","??????? ?????????????????? ??????? ???????????????????? // petheria ??????????????????","??????????????? ??????????????????????????????????????????","?????? ????","?????? ?????????????????? ??????????????????????","?????? ??????????????????????????????????????????????????","??????? ????????????? ????????????????????????????","?????? ?????????? ??????????","Solid gold ?????????????????","???? ?????????????????????????????????","?????? kativa ???? branding ?????? + ?????????????? (???????????????) ????????? online ads ???? ???????? influ (???????????) ??????????????????????????????????????????????","?????? ???????????????","Solid gold","Felina canino vif ??????????????????? ????????","Firskies ??????????????????????????????","??????? ????????????????????","?????? ?????????????????????? ci ???????????????? ?????????????????? ???????????????? ?????????????????????","????????","?????????","Wishkas ????????","Kativa ??????????????","Wills","?????? ???????????????????????","??? ????????","?????? ??????? ???????? ????????","????????? ??????"];
-        const brandValues = [24,1,4,9,1,1,7,1,7,1,14,3,3,1,1,3,1,1,1,1,1,1,1,6,1,1,1,1,1,1,3,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1];
-        
         new Chart(brandCtx, {
             type: 'bar',
             data: {
-                labels: brandLabels,
+                labels: ["King Cat","Buzz","You-O","Whiskas","Purino","Taste of the wild","Projen","Purino Neo","Friskies","Katival"],
                 datasets: [{
-                    label: 'Count',
-                    data: brandValues,
-                    backgroundColor: [
-                        'rgba(102, 126, 234, 0.8)',
-                        'rgba(118, 75, 162, 0.8)',
-                        'rgba(255, 99, 132, 0.8)',
-                        'rgba(54, 162, 235, 0.8)',
-                        'rgba(255, 206, 86, 0.8)',
-                        'rgba(75, 192, 192, 0.8)'
-                    ],
-                    borderRadius: 6,
-                    borderSkipped: false
+                    label: 'Responses',
+                    data: [24,14,9,7,7,6,4,3,3,3],
+                    backgroundColor: ["#667eea","#f56565","#48bb78","#ed8936","#9f7aea","#38b2ac","#ed64a6","#4fd1c5","#fc8181","#68d391"],
+                    borderRadius: 8,
+                    borderSkipped: false,
                 }]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
                 plugins: {
-                    legend: { display: false }
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: 'rgba(0,0,0,0.8)',
+                        padding: 12,
+                        borderRadius: 8,
+                    }
                 },
                 scales: {
-                    y: { beginAtZero: true, grid: { color: '#e2e8f0' } },
+                    y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } },
                     x: { grid: { display: false } }
                 }
             }
         });
-        
-        // Age Pie Chart
-        const ageCtx = document.getElementById('agePie').getContext('2d');
-        const ageLabels = ["Family member","/","Best friend","everything, unconditional love","+","=",","];
-        const ageValues = [1,4,1,1,1,1,1];
-        
+
+        const ageCtx = document.getElementById('ageChart').getContext('2d');
         new Chart(ageCtx, {
             type: 'doughnut',
             data: {
-                labels: ageLabels,
+                labels: ["Family member","/","Best friend","everything, unconditional love","+","=",","],
                 datasets: [{
-                    data: ageValues,
-                    backgroundColor: [
-                        '#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF', '#FF9F40'
-                    ],
-                    borderWidth: 0
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: true,
-                plugins: {
-                    legend: { display: false }
-                }
-            }
-        });
-        
-        // Option Chart
-        const optionCtx = document.getElementById('optionChart').getContext('2d');
-        const optionLabels = ["1","2","3","4","5","6","7","8","9","10"];
-        const optionValues = [38,51,100,39,31,59,42,39,23,19];
-        
-        new Chart(optionCtx, {
-            type: 'bar',
-            data: {
-                labels: optionLabels.map(l => 'Option ' + l),
-                datasets: [{
-                    label: 'Selections',
-                    data: optionValues,
-                    backgroundColor: 'rgba(102, 126, 234, 0.8)',
-                    borderRadius: 6,
-                    borderSkipped: false
+                    data: [1,4,1,1,1,1,1],
+                    backgroundColor: ["#667eea","#f56565","#48bb78","#ed8936","#9f7aea","#38b2ac"],
+                    borderWidth: 0,
                 }]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
                 plugins: {
-                    legend: { display: false }
-                },
+                    legend: { position: 'right', labels: { padding: 15, usePointStyle: true } }
+                }
+            }
+        });
+
+        const optionCtx = document.getElementById('optionChart').getContext('2d');
+        new Chart(optionCtx, {
+            type: 'bar',
+            data: {
+                labels: ["Option 1","Option 2","Option 3","Option 4","Option 5","Option 6","Option 7","Option 8","Option 9","Option 10"],
+                datasets: [{
+                    label: 'Selections',
+                    data: [38,51,100,39,31,59,42,39,23,19],
+                    backgroundColor: 'rgba(102, 126, 234, 0.7)',
+                    borderRadius: 6,
+                    borderSkipped: false,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
                 scales: {
-                    y: { beginAtZero: true, grid: { color: '#e2e8f0' } },
+                    y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } },
                     x: { grid: { display: false } }
                 }
             }
         });
-        
+
         // Breed Chart
+        const breedData = [["British Shorthair",5],["Thai",5],["????????",4],["Scottish Fold",3],["??????",3],["?????? ???????",3],["????????? (?????)",2],["?????? (?????)",2]];
         const breedCtx = document.getElementById('breedChart').getContext('2d');
-        const breedLabels = ["British Shorthair","????????? (?????)","Persian","Thai","?????? / ????????????????","?????? ????? ?????+?????? ??????","Scottish Fold","Exotic short hair","????????? ???????????????","Short hair"];
-        const breedValues = [5,2,1,5,1,1,3,1,1,1];
-        
         new Chart(breedCtx, {
-            type: 'bar',
+            type: 'polarArea',
             data: {
-                labels: breedLabels,
+                labels: breedData.map(b => b[0]),
                 datasets: [{
-                    label: 'Count',
-                    data: breedValues,
-                    backgroundColor: 'rgba(118, 75, 162, 0.8)',
-                    borderRadius: 6,
-                    borderSkipped: false
+                    data: breedData.map(b => b[1]),
+                    backgroundColor: [
+                        'rgba(102, 126, 234, 0.8)',
+                        'rgba(245, 101, 101, 0.8)',
+                        'rgba(72, 187, 120, 0.8)',
+                        'rgba(237, 137, 54, 0.8)',
+                        'rgba(159, 122, 234, 0.8)',
+                        'rgba(56, 178, 172, 0.8)',
+                        'rgba(237, 100, 166, 0.8)',
+                        'rgba(79, 209, 197, 0.8)',
+                    ],
+                    borderWidth: 0,
                 }]
             },
             options: {
-                indexAxis: 'y',
                 responsive: true,
                 maintainAspectRatio: false,
-                plugins: {
-                    legend: { display: false }
-                },
-                scales: {
-                    x: { beginAtZero: true, grid: { color: '#e2e8f0' } },
-                    y: { grid: { display: false } }
-                }
+                plugins: { legend: { position: 'right', labels: { padding: 10, font: { size: 10 } } } }
             }
         });
     </script>

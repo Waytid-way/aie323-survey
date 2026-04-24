@@ -1,15 +1,13 @@
 /**
- * visualizer.js - Generate charts and visualizations for AIE323 Cat Food Survey
+ * visualizer.js - Generate Beautiful Charts for AIE323 Cat Food Survey
  * 
  * Charts:
  * - Brand preference bar chart
- * - Age demographic pie chart
+ * - Age demographic pie chart  
  * - Option selection bar chart
- * - Correlation heatmap
+ * - Cross-tab heatmap
  * 
- * Dependencies: 
- * - papaparse (for CSV parsing)
- * - Node.js built-in modules (fs, path)
+ * Design: Modern Tailwind CSS with glass-morphism cards
  */
 
 import fs from 'fs';
@@ -25,11 +23,10 @@ const __dirname = path.dirname(__filename);
 // ============================================================================
 
 const INPUT_FILE = path.join(__dirname, 'aie323_survey_final.csv');
-const OUTPUT_DIR = path.join(__dirname, 'reports');
-const OUTPUT_HTML = path.join(OUTPUT_DIR, 'visualization_report.html');
+const OUTPUT_HTML = path.join(__dirname, 'reports', 'visualization_report.html');
 
 // ============================================================================
-// BRAND NORMALIZATION (same as data_cleaner.js)
+// BRAND NORMALIZATION
 // ============================================================================
 
 const BRAND_MAPPING = {
@@ -45,7 +42,7 @@ const BRAND_MAPPING = {
 function normalizeBrand(brand) {
     if (!brand) return 'Unknown';
     const lower = brand.toLowerCase().trim();
-    return BRAND_MAPPING[lower] || brand.charAt(0).toUpperCase() + brand.slice(1).toLowerCase();
+    return BRAND_MAPPING[lower] || (brand.charAt(0).toUpperCase() + brand.slice(1).toLowerCase());
 }
 
 // ============================================================================
@@ -53,11 +50,10 @@ function normalizeBrand(brand) {
 // ============================================================================
 
 function loadData() {
-    console.log('Loading data from:', INPUT_FILE);
+    console.log('📂 Loading data from:', INPUT_FILE);
     const csvContent = fs.readFileSync(INPUT_FILE, 'utf8');
     const parseResult = Papa.parse(csvContent, { header: true, skipEmptyLines: true });
-    
-    console.log(`Loaded ${parseResult.data.length} rows`);
+    console.log(`✅ Loaded ${parseResult.data.length} rows`);
     return parseResult.data;
 }
 
@@ -65,33 +61,33 @@ function processData(data) {
     const brandCounts = {};
     const ageCounts = {};
     const optionCounts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0, 10: 0 };
-    const likertCounts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
     const breedCounts = {};
-    
+    const crossTab = {};
+    let topBrand = { name: 'N/A', count: 0 };
+
     data.forEach(row => {
         // Brand counts
         const brands = row.Primary_Brand || row.Food_Brand || '';
         if (brands) {
             brands.split(/[,;]/).forEach(b => {
                 const normalized = normalizeBrand(b.trim());
-                brandCounts[normalized] = (brandCounts[normalized] || 0) + 1;
+                if (normalized && normalized !== 'Unknown') {
+                    brandCounts[normalized] = (brandCounts[normalized] || 0) + 1;
+                }
             });
         }
         
         // Age counts
         const age = row.Age_Demo || row.Age_Range || '';
         if (age) {
-            // Normalize age format
             let normalizedAge = age.replace(/[?]/g, '').trim();
-            if (normalizedAge.match(/^\d{2}-\d{2}/)) {
-                normalizedAge = normalizedAge.replace(/ปี.*$/, '').trim();
-            }
-            if (normalizedAge) {
+            normalizedAge = normalizedAge.replace(/ปี.*$/, '').trim();
+            if (normalizedAge && normalizedAge !== 'Unknown') {
                 ageCounts[normalizedAge] = (ageCounts[normalizedAge] || 0) + 1;
             }
         }
         
-        // Option counts (from Open_Reason column)
+        // Option counts
         const reasons = row.Open_Reason || '';
         const optionPattern = /option\s*(\d+)/gi;
         let match;
@@ -105,279 +101,157 @@ function processData(data) {
         // Breed counts
         const breed = row.Cat_Breed || '';
         if (breed && !breed.match(/^\?+$/) && breed.trim()) {
-            const normalizedBreed = breed.trim();
-            breedCounts[normalizedBreed] = (breedCounts[normalizedBreed] || 0) + 1;
-        }
-    });
-    
-    // Build Age_Demo × Food_Brand cross-tabulation
-    const crossTab = {};
-    data.forEach(row => {
-        const age = row.Age_Demo || row.Age_Range || 'Unknown';
-        const normalizedAge = age.replace(/[?]/g, '').trim() || 'Unknown';
-        const brand = normalizeBrand(row.Primary_Brand || row.Food_Brand || '');
-        
-        if (!crossTab[normalizedAge]) {
-            crossTab[normalizedAge] = {};
-        }
-        crossTab[normalizedAge][brand] = (crossTab[normalizedAge][brand] || 0) + 1;
-    });
-    
-    return { brandCounts, ageCounts, optionCounts, likertCounts, breedCounts, crossTab };
-}
-
-// ============================================================================
-// CHART GENERATORS
-// ============================================================================
-
-function generateBarChart(data, title, xLabel, yLabel, filename) {
-    const labels = Object.keys(data).filter(k => k && k !== 'Unknown');
-    const values = labels.map(k => data[k]);
-    const maxVal = Math.max(...values, 1);
-    
-    const chartId = filename.replace('.json', '');
-    
-    return `
-    <div class="chart-container">
-        <h3>${title}</h3>
-        <div class="chart-wrapper">
-            <canvas id="${chartId}"></canvas>
-        </div>
-        <div class="chart-data">
-            <table>
-                <thead>
-                    <tr><th>${xLabel}</th><th>${yLabel}</th></tr>
-                </thead>
-                <tbody>
-                    ${labels.map((l, i) => `<tr><td>${l}</td><td>${values[i]}</td></tr>`).join('')}
-                </tbody>
-            </table>
-        </div>
-    </div>
-    `;
-}
-
-function generatePieChart(data, title) {
-    const labels = Object.keys(data).filter(k => k && k !== 'Unknown');
-    const values = labels.map(k => data[k]);
-    const total = values.reduce((a, b) => a + b, 0);
-    
-    const chartId = 'agePie';
-    const colors = ['#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF', '#FF9F40', '#FF6384', '#C9CBCF'];
-    
-    return `
-    <div class="chart-container">
-        <h3>${title}</h3>
-        <div class="chart-wrapper pie-wrapper">
-            <canvas id="${chartId}"></canvas>
-        </div>
-        <div class="chart-legend">
-            ${labels.map((l, i) => `
-                <div class="legend-item">
-                    <span class="legend-color" style="background: ${colors[i % colors.length]}"></span>
-                    <span class="legend-label">${l}</span>
-                    <span class="legend-value">${values[i]} (${((values[i]/total)*100).toFixed(1)}%)</span>
-                </div>
-            `).join('')}
-        </div>
-    </div>
-    `;
-}
-
-function generateHeatmap(correlationMatrix, labels) {
-    return `
-    <div class="chart-container heatmap-container">
-        <h3>Correlation Heatmap</h3>
-        <div class="heatmap-wrapper">
-            <table class="heatmap">
-                <thead>
-                    <tr><th></th>${labels.map(l => `<th>${l}</th>`).join('')}</tr>
-                </thead>
-                <tbody>
-                    ${labels.map((rowLabel, i) => `
-                        <tr>
-                            <th>${rowLabel}</th>
-                            ${labels.map((colLabel, j) => {
-                                const val = correlationMatrix[i][j];
-                                const intensity = Math.abs(val);
-                                const color = val > 0 ? `rgba(46, 204, 113, ${intensity})` : `rgba(231, 76, 60, ${intensity})`;
-                                return `<td style="background: ${color}">${val.toFixed(2)}</td>`;
-                            }).join('')}
-                        </tr>
-                    `).join('')}
-                </tbody>
-            </table>
-        </div>
-        <div class="heatmap-legend">
-            <span class="negative">-1.0 ← Negative</span>
-            <span class="neutral">0.0</span>
-            <span class="positive">Positive → +1.0</span>
-        </div>
-    </div>
-    `;
-}
-
-// ============================================================================
-// CORRELATION MATRIX CALCULATION
-// ============================================================================
-
-function calculateCorrelation(data, col1, col2) {
-    const pairs = data
-        .map(r => [r[col1], r[col2]])
-        .filter(p => p[0] !== null && p[1] !== null && !isNaN(p[0]) && !isNaN(p[1]));
-    
-    if (pairs.length < 3) return 0;
-    
-    const n = pairs.length;
-    const mean1 = pairs.reduce((a, p) => a + p[0], 0) / n;
-    const mean2 = pairs.reduce((a, p) => a + p[1], 0) / n;
-    
-    let num = 0, denom1 = 0, denom2 = 0;
-    pairs.forEach(([v1, v2]) => {
-        num += (v1 - mean1) * (v2 - mean2);
-        denom1 += (v1 - mean1) ** 2;
-        denom2 += (v2 - mean2) ** 2;
-    });
-    
-    const denom = Math.sqrt(denom1 * denom2);
-    return denom === 0 ? 0 : num / denom;
-}
-
-function generateCorrelationMatrix(data) {
-    // Create numeric encodings for correlation
-    const brandEncoder = {};
-    const breedEncoder = {};
-    const ageEncoder = {};
-    
-    let brandIdx = 0;
-    let breedIdx = 0;
-    let ageIdx = 0;
-    
-    const numericData = data.map(row => {
-        // Encode brand
-        const brand = row.Primary_Brand || '';
-        if (!brandEncoder[brand] && brand) {
-            brandEncoder[brand] = ++brandIdx;
+            breed.trim().split(/[,;]/).forEach(b => {
+                const normalizedBreed = b.trim();
+                if (normalizedBreed) {
+                    breedCounts[normalizedBreed] = (breedCounts[normalizedBreed] || 0) + 1;
+                }
+            });
         }
         
-        // Encode breed
-        const breed = row.Cat_Breed || '';
-        if (!breedEncoder[breed] && breed) {
-            breedEncoder[breed] = ++breedIdx;
+        // Cross-tab: Age × Brand
+        const rowAge = (row.Age_Demo || row.Age_Range || 'Unknown').replace(/[?]/g, '').trim() || 'Unknown';
+        const rowBrand = normalizeBrand(row.Primary_Brand || row.Food_Brand || '');
+        if (rowBrand !== 'Unknown' && rowAge !== 'Unknown') {
+            if (!crossTab[rowAge]) crossTab[rowAge] = {};
+            crossTab[rowAge][rowBrand] = (crossTab[rowAge][rowBrand] || 0) + 1;
         }
-        
-        // Encode age
-        const age = row.Age_Demo || row.Age_Range || '';
-        if (!ageEncoder[age] && age) {
-            ageEncoder[age] = ++ageIdx;
-        }
-        
-        return {
-            brand: brandEncoder[brand] || 0,
-            breed: breedEncoder[breed] || 0,
-            age: ageEncoder[age] || 0,
-            likert: row.Likert_Score || 3
-        };
     });
-    
-    const cols = ['brand', 'breed', 'age', 'likert'];
-    const matrix = cols.map((_, i) => cols.map((_, j) => calculateCorrelation(numericData, cols[i], cols[j])));
-    
-    return { matrix, labels: ['Brand', 'Breed', 'Age', 'Likert'] };
+
+    // Find top brand
+    for (const [brand, count] of Object.entries(brandCounts)) {
+        if (count > topBrand.count) {
+            topBrand = { name: brand, count };
+        }
+    }
+
+    // Sort for charts
+    const sortedBrands = Object.entries(brandCounts)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 10);
+
+    return { 
+        brandCounts: Object.fromEntries(sortedBrands),
+        allBrandCounts: brandCounts,
+        ageCounts,
+        optionCounts,
+        breedCounts,
+        crossTab,
+        topBrand,
+        totalResponses: data.length,
+        uniqueBrands: Object.keys(brandCounts).length
+    };
 }
 
 // ============================================================================
-// CROSS-TAB VISUALIZATION
+// CHART DATA PREPARATION
 // ============================================================================
 
-function generateCrossTabHeatmap(crossTab) {
-    // Get unique ages and brands
-    const ages = Object.keys(crossTab).filter(a => a !== 'Unknown').sort();
-    const allBrands = new Set();
+function getChartJSData(stats) {
+    // Brand colors
+    const brandColors = [
+        '#667eea', '#f56565', '#48bb78', '#ed8936', '#9f7aea',
+        '#38b2ac', '#ed64a6', '#4fd1c5', '#fc8181', '#68d391'
+    ];
+
+    return {
+        brandChart: {
+            labels: Object.keys(stats.brandCounts),
+            data: Object.values(stats.brandCounts),
+            colors: brandColors.slice(0, Object.keys(stats.brandCounts).length)
+        },
+        ageChart: {
+            labels: Object.keys(stats.ageCounts),
+            data: Object.values(stats.ageCounts),
+            colors: ['#667eea', '#f56565', '#48bb78', '#ed8936', '#9f7aea', '#38b2ac']
+        },
+        optionChart: {
+            labels: Object.keys(stats.optionCounts).map(k => `Option ${k}`),
+            data: Object.values(stats.optionCounts),
+            colors: brandColors.slice(0, 10)
+        }
+    };
+}
+
+// ============================================================================
+// CROSS-TAB HTML GENERATION
+// ============================================================================
+
+function generateCrossTabHTML(crossTab) {
+    // Get all unique ages and brands
+    const ages = Object.keys(crossTab).sort();
+    const brandSet = new Set();
     ages.forEach(age => {
-        Object.keys(crossTab[age]).forEach(brand => {
-            if (brand !== 'Unknown') allBrands.add(brand);
-        });
+        Object.keys(crossTab[age]).forEach(brand => brandSet.add(brand));
     });
-    const brands = Array.from(allBrands).slice(0, 8); // Limit to top 8 brands for readability
-    
-    // Find max value for color scaling
-    let maxVal = 0;
-    ages.forEach(age => {
-        brands.forEach(brand => {
-            if (crossTab[age] && crossTab[age][brand]) {
-                maxVal = Math.max(maxVal, crossTab[age][brand]);
-            }
-        });
-    });
+    const brands = Array.from(brandSet).sort();
     
     if (ages.length === 0 || brands.length === 0) {
-        return '<div class="chart-container"><h3>Age × Brand Cross-tabulation</h3><p>No data available for cross-tabulation.</p></div>';
+        return '<p class="text-slate-500">No cross-tabulation data available.</p>';
     }
+
+    // Find max for color intensity
+    let maxVal = 0;
+    ages.forEach(age => {
+        Object.values(crossTab[age]).forEach(v => {
+            if (v > maxVal) maxVal = v;
+        });
+    });
+
+    let html = `<div class="overflow-x-auto custom-scrollbar">
+        <table class="w-full text-sm">
+            <thead>
+                <tr class="bg-slate-100">
+                    <th class="px-4 py-3 text-left font-semibold text-slate-600">Age \\ Brand</th>`;
     
-    return `
-    <div class="chart-container heatmap-container">
-        <h3>📊 Age Group × Food Brand Cross-tabulation</h3>
-        <p class="crosstab-description">Count of respondents by age group and primary brand preference</p>
-        <div class="heatmap-wrapper crosstab-wrapper">
-            <table class="heatmap crosstab">
-                <thead>
-                    <tr>
-                        <th>Age \ Brand</th>
-                        ${brands.map(b => `<th>${b}</th>`).join('')}
-                        <th>Total</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    ${ages.map(age => {
-                        const rowTotal = brands.reduce((sum, brand) => 
-                            sum + (crossTab[age] ? (crossTab[age][brand] || 0) : 0), 0);
-                        return `
-                        <tr>
-                            <th>${age}</th>
-                            ${brands.map(brand => {
-                                const val = crossTab[age] ? (crossTab[age][brand] || 0) : 0;
-                                const intensity = maxVal > 0 ? val / maxVal : 0;
-                                const bgColor = val > 0 
-                                    ? `rgba(102, 126, 234, ${0.2 + intensity * 0.8})`
-                                    : '#f7fafc';
-                                return `<td style="background: ${bgColor}; font-weight: ${val > 0 ? '600' : '400'}">${val > 0 ? val : '-'}</td>`;
-                            }).join('')}
-                            <td class="row-total">${rowTotal}</td>
-                        </tr>
-                        `;
-                    }).join('')}
-                </tbody>
-                <tfoot>
-                    <tr>
-                        <th>Total</th>
-                        ${brands.map(brand => {
-                            const colTotal = ages.reduce((sum, age) => 
-                                sum + (crossTab[age] ? (crossTab[age][brand] || 0) : 0), 0);
-                            return `<td class="col-total">${colTotal}</td>`;
-                        }).join('')}
-                        <td class="grand-total">${ages.reduce((sum, age) => 
-                            sum + brands.reduce((s, b) => s + (crossTab[age] ? (crossTab[age][b] || 0) : 0), 0), 0)}</td>
-                    </tr>
-                </tfoot>
-            </table>
-        </div>
-        <div class="heatmap-legend">
-            <span class="low">0 ← Low</span>
-            <span class="neutral">Frequency</span>
-            <span class="high">High → ${maxVal}</span>
-        </div>
-    </div>
-    `;
+    brands.forEach(brand => {
+        html += `<th class="px-3 py-3 text-center font-semibold text-slate-600 whitespace-nowrap">${brand}</th>`;
+    });
+    html += `<th class="px-4 py-3 text-center font-semibold text-slate-600 bg-slate-200">Total</th></tr></thead><tbody>`;
+
+    ages.forEach(age => {
+        let rowTotal = 0;
+        html += `<tr class="border-b border-slate-100 hover:bg-indigo-50 transition-colors">
+            <td class="px-4 py-3 font-medium text-slate-700">${age}</td>`;
+        
+        brands.forEach(brand => {
+            const val = crossTab[age][brand] || 0;
+            rowTotal += val;
+            const intensity = maxVal > 0 ? val / maxVal : 0;
+            const bgColor = val > 0 
+                ? `rgba(102, 126, 234, ${0.2 + intensity * 0.8})` 
+                : 'rgba(241, 245, 249, 1)';
+            const textColor = intensity > 0.6 ? 'text-white' : 'text-slate-700';
+            html += `<td class="px-3 py-3 text-center ${textColor} font-medium" style="background: ${bgColor}">${val || '-'}</td>`;
+        });
+        
+        html += `<td class="px-4 py-3 text-center font-bold text-slate-800 bg-slate-100">${rowTotal}</td></tr>`;
+    });
+
+    // Total row
+    html += `<tr class="bg-slate-200 font-bold">
+        <td class="px-4 py-3 text-slate-800">Total</td>`;
+    let grandTotal = 0;
+    brands.forEach(brand => {
+        let colTotal = 0;
+        ages.forEach(age => {
+            colTotal += crossTab[age][brand] || 0;
+        });
+        grandTotal += colTotal;
+        html += `<td class="px-3 py-3 text-center text-slate-800">${colTotal}</td>`;
+    });
+    html += `<td class="px-4 py-3 text-center text-indigo-700 bg-indigo-100">${grandTotal}</td>`;
+    html += `</tr></tbody></table></div>`;
+
+    return html;
 }
 
 // ============================================================================
-// HTML REPORT GENERATOR
+// HTML GENERATION
 // ============================================================================
 
-function generateHTMLReport(stats, correlationData) {
-    const totalResponses = stats.brandCounts ? 
-        Object.values(stats.brandCounts).reduce((a, b) => a + b, 0) : 0;
+function generateHTML(stats, chartData) {
+    const cd = chartData;
     
     return `<!DOCTYPE html>
 <html lang="en">
@@ -385,415 +259,267 @@ function generateHTMLReport(stats, correlationData) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AIE323 Cat Food Survey - Visualization Report</title>
+    <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-    <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            padding: 20px;
-        }
-        .container {
-            max-width: 1400px;
-            margin: 0 auto;
-        }
-        header {
-            background: white;
-            border-radius: 16px;
-            padding: 30px;
-            margin-bottom: 30px;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
-            text-align: center;
-        }
-        h1 {
-            color: #2d3748;
-            font-size: 2rem;
-            margin-bottom: 10px;
-        }
-        .subtitle {
-            color: #718096;
-            font-size: 1.1rem;
-        }
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 20px;
-            margin-bottom: 30px;
-        }
-        .stat-card {
-            background: white;
-            border-radius: 12px;
-            padding: 20px;
-            text-align: center;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
-        }
-        .stat-value {
-            font-size: 2.5rem;
-            font-weight: 700;
-            color: #667eea;
-        }
-        .stat-label {
-            color: #718096;
-            font-size: 0.9rem;
-            margin-top: 5px;
-        }
-        .charts-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
-            gap: 30px;
-        }
-        .chart-container {
-            background: white;
-            border-radius: 16px;
-            padding: 25px;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
-        }
-        .chart-container h3 {
-            color: #2d3748;
-            margin-bottom: 20px;
-            font-size: 1.2rem;
-            border-bottom: 2px solid #667eea;
-            padding-bottom: 10px;
-        }
-        .chart-wrapper {
-            position: relative;
-            height: 300px;
-            margin-bottom: 20px;
-        }
-        .pie-wrapper {
-            max-width: 350px;
-            margin: 0 auto;
-        }
-        .heatmap-container {
-            grid-column: 1 / -1;
-        }
-        .heatmap-wrapper {
-            overflow-x: auto;
-        }
-        .heatmap table {
-            border-collapse: collapse;
-            width: 100%;
-        }
-        .heatmap th, .heatmap td {
-            padding: 12px 15px;
-            text-align: center;
-            font-size: 0.85rem;
-            min-width: 60px;
-        }
-        .heatmap th {
-            background: #f7fafc;
-            font-weight: 600;
-            color: #2d3748;
-        }
-        .heatmap td {
-            color: #1a202c;
-            font-weight: 500;
-        }
-        .heatmap-legend {
-            display: flex;
-            justify-content: center;
-            gap: 30px;
-            margin-top: 15px;
-            font-size: 0.9rem;
-        }
-        .heatmap-legend .negative { color: #e74c3c; }
-        .heatmap-legend .neutral { color: #95a5a6; }
-        .heatmap-legend .positive { color: #2ecc71; }
-        .heatmap-legend .low { color: #95a5a6; }
-        .heatmap-legend .high { color: #667eea; }
-        .crosstab-description {
-            color: #718096;
-            font-size: 0.9rem;
-            margin-bottom: 15px;
-            text-align: center;
-        }
-        .crosstab-wrapper {
-            overflow-x: auto;
-        }
-        .heatmap.crosstab th, .heatmap.crosstab td {
-            padding: 10px 12px;
-            min-width: 70px;
-            text-align: center;
-        }
-        .heatmap.crosstab th:first-child {
-            text-align: left;
-            min-width: 100px;
-        }
-        .heatmap.crosstab .row-total,
-        .heatmap.crosstab .col-total {
-            background: #edf2f7 !important;
-            font-weight: 700;
-        }
-        .heatmap.crosstab .grand-total {
-            background: #667eea !important;
-            color: white !important;
-            font-weight: 700;
-        }
-        .chart-legend {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            justify-content: center;
-        }
-        .legend-item {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 0.85rem;
-        }
-        .legend-color {
-            width: 14px;
-            height: 14px;
-            border-radius: 3px;
-        }
-        .legend-value {
-            color: #718096;
-        }
-        .chart-data {
-            max-height: 200px;
-            overflow-y: auto;
-            margin-top: 15px;
-        }
-        .chart-data table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 0.85rem;
-        }
-        .chart-data th, .chart-data td {
-            padding: 8px 12px;
-            text-align: left;
-            border-bottom: 1px solid #e2e8f0;
-        }
-        .chart-data th {
-            background: #f7fafc;
-            font-weight: 600;
-        }
-        footer {
-            text-align: center;
-            color: white;
-            margin-top: 30px;
-            padding: 20px;
-            opacity: 0.9;
-        }
-        @media (max-width: 768px) {
-            .charts-grid {
-                grid-template-columns: 1fr;
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        brand: { 50: '#f0f5ff', 100: '#e5edff', 500: '#667eea', 600: '#5a67d8', 900: '#2d3748' }
+                    }
+                }
             }
-            h1 { font-size: 1.5rem; }
         }
+    </script>
+    <style>
+        body {
+            background-color: #f8fafc;
+            background-image: radial-gradient(#e2e8f0 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            border-radius: 1rem;
+        }
+        .chart-container { position: relative; height: 320px; width: 100%; }
+        .custom-scrollbar::-webkit-scrollbar { height: 8px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .fade-in { animation: fadeIn 0.6s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
     </style>
 </head>
-<body>
-    <div class="container">
-        <header>
-            <h1>🐱 AIE323 Cat Food Packaging Survey Analysis</h1>
-            <p class="subtitle">Visualization Report - Brand Preferences & Demographics</p>
+<body class="text-slate-800 antialiased min-h-screen pb-12">
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
+        <!-- Header -->
+        <header class="glass-card p-8 mb-8 text-center relative overflow-hidden fade-in">
+            <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500"></div>
+            <h1 class="text-3xl md:text-4xl font-bold text-slate-900 mb-2 flex items-center justify-center gap-3">
+                <i class="fa-solid fa-cat text-indigo-500"></i>
+                Cat Food Packaging Survey
+            </h1>
+            <p class="text-slate-500 text-lg">AIE323 Market Research Analysis</p>
         </header>
         
-        <div class="stats-grid">
-            <div class="stat-card">
-                <div class="stat-value">${totalResponses}</div>
-                <div class="stat-label">Total Responses</div>
+        <!-- KPI Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <div class="glass-card p-6 flex items-center gap-4 transition-all hover:-translate-y-1 hover:shadow-lg fade-in">
+                <div class="w-14 h-14 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 text-2xl">
+                    <i class="fa-solid fa-users"></i>
+                </div>
+                <div>
+                    <div class="text-3xl font-bold text-slate-800">${stats.totalResponses}</div>
+                    <div class="text-sm text-slate-500 font-medium">Total Responses</div>
+                </div>
             </div>
-            <div class="stat-card">
-                <div class="stat-value">${Object.keys(stats.brandCounts || {}).length}</div>
-                <div class="stat-label">Brands Identified</div>
+            
+            <div class="glass-card p-6 flex items-center gap-4 transition-all hover:-translate-y-1 hover:shadow-lg fade-in" style="animation-delay: 0.1s">
+                <div class="w-14 h-14 rounded-full bg-purple-100 flex items-center justify-center text-purple-600 text-2xl">
+                    <i class="fa-solid fa-tags"></i>
+                </div>
+                <div>
+                    <div class="text-3xl font-bold text-slate-800">${stats.uniqueBrands}</div>
+                    <div class="text-sm text-slate-500 font-medium">Brands Identified</div>
+                </div>
             </div>
-            <div class="stat-card">
-                <div class="stat-value">${Object.keys(stats.ageCounts || {}).length}</div>
-                <div class="stat-label">Age Groups</div>
+            
+            <div class="glass-card p-6 flex items-center gap-4 transition-all hover:-translate-y-1 hover:shadow-lg fade-in" style="animation-delay: 0.2s">
+                <div class="w-14 h-14 rounded-full bg-pink-100 flex items-center justify-center text-pink-600 text-2xl">
+                    <i class="fa-solid fa-heart"></i>
+                </div>
+                <div>
+                    <div class="text-xl font-bold text-slate-800">${stats.topBrand.name}</div>
+                    <div class="text-sm text-slate-500 font-medium">Top Brand (${stats.topBrand.count})</div>
+                </div>
             </div>
-            <div class="stat-card">
-                <div class="stat-value">${Object.keys(stats.breedCounts || {}).length}</div>
-                <div class="stat-label">Cat Breeds</div>
+            
+            <div class="glass-card p-6 flex items-center gap-4 transition-all hover:-translate-y-1 hover:shadow-lg fade-in" style="animation-delay: 0.3s">
+                <div class="w-14 h-14 rounded-full bg-green-100 flex items-center justify-center text-green-600 text-2xl">
+                    <i class="fa-solid fa-chart-pie"></i>
+                </div>
+                <div>
+                    <div class="text-3xl font-bold text-slate-800">${Object.keys(stats.breedCounts).length}</div>
+                    <div class="text-sm text-slate-500 font-medium">Cat Breeds</div>
+                </div>
             </div>
         </div>
         
-        <div class="charts-grid">
-            <div class="chart-container">
-                <h3>📊 Brand Preference Distribution</h3>
-                <div class="chart-wrapper">
+        <!-- Charts Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+            <!-- Brand Preference Chart -->
+            <div class="glass-card p-6 fade-in" style="animation-delay: 0.4s">
+                <h2 class="text-xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-ranking-star text-indigo-500"></i>
+                    Brand Preference
+                </h2>
+                <div class="chart-container">
                     <canvas id="brandChart"></canvas>
                 </div>
-                <div class="chart-legend">
-                    ${Object.entries(stats.brandCounts || {})
-                        .filter(([k]) => k && k !== 'Unknown')
-                        .sort((a, b) => b[1] - a[1])
-                        .slice(0, 5)
-                        .map(([k, v], i) => `
-                            <div class="legend-item">
-                                <span class="legend-color" style="background: ${['#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF'][i]}"></span>
-                                <span class="legend-label">${k}</span>
-                                <span class="legend-value">${v}</span>
-                            </div>
-                        `).join('')}
+            </div>
+            
+            <!-- Age Distribution Chart -->
+            <div class="glass-card p-6 fade-in" style="animation-delay: 0.5s">
+                <h2 class="text-xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-users-gear text-purple-500"></i>
+                    Age Demographics
+                </h2>
+                <div class="chart-container">
+                    <canvas id="ageChart"></canvas>
                 </div>
             </div>
             
-            <div class="chart-container">
-                <h3>👥 Age Demographic Distribution</h3>
-                <div class="chart-wrapper pie-wrapper">
-                    <canvas id="agePie"></canvas>
-                </div>
-            </div>
-            
-            <div class="chart-container">
-                <h3>📋 Option Selection Frequency</h3>
-                <div class="chart-wrapper">
+            <!-- Option Selection Chart -->
+            <div class="glass-card p-6 fade-in" style="animation-delay: 0.6s">
+                <h2 class="text-xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-list-check text-pink-500"></i>
+                    Option Selection
+                </h2>
+                <div class="chart-container">
                     <canvas id="optionChart"></canvas>
                 </div>
             </div>
             
-            <div class="chart-container">
-                <h3>🐈 Cat Breed Distribution</h3>
-                <div class="chart-wrapper">
+            <!-- Cat Breeds Chart -->
+            <div class="glass-card p-6 fade-in" style="animation-delay: 0.7s">
+                <h2 class="text-xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-cat text-green-500"></i>
+                    Cat Breeds
+                </h2>
+                <div class="chart-container">
                     <canvas id="breedChart"></canvas>
                 </div>
             </div>
-            
-            ${generateCrossTabHeatmap(stats.crossTab || {})}
-            
-            <div class="chart-container heatmap-container">
-                ${generateHeatmap(correlationData.matrix, correlationData.labels)}
-            </div>
         </div>
         
-        <footer>
-            <p>Generated by Friday Survey Analysis System</p>
-            <p>${new Date().toISOString()}</p>
+        <!-- Cross-tab Section -->
+        <div class="glass-card p-6 mb-8 fade-in" style="animation-delay: 0.8s">
+            <h2 class="text-xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+                <i class="fa-solid fa-table-cells text-orange-500"></i>
+                Age × Brand Cross-tabulation
+            </h2>
+            ${generateCrossTabHTML(stats.crossTab)}
+        </div>
+        
+        <!-- Footer -->
+        <footer class="text-center text-slate-500 text-sm">
+            <p>Generated by Friday AI Assistant | AIE323 Cat Food Survey Analysis</p>
+            <p class="mt-1">${new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</p>
         </footer>
     </div>
-    
+
     <script>
-        // Chart.js default configuration
-        Chart.defaults.font.family = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
-        Chart.defaults.color = '#718096';
-        
-        // Brand Chart
+        // Chart.js Initialization
         const brandCtx = document.getElementById('brandChart').getContext('2d');
-        const brandLabels = ${JSON.stringify(Object.keys(stats.brandCounts || {}).filter(k => k && k !== 'Unknown'))};
-        const brandValues = ${JSON.stringify(Object.values(stats.brandCounts || {}).filter((_, i) => stats.brandCounts && Object.keys(stats.brandCounts)[i] && Object.keys(stats.brandCounts)[i] !== 'Unknown'))};
-        
         new Chart(brandCtx, {
             type: 'bar',
             data: {
-                labels: brandLabels,
+                labels: ${JSON.stringify(cd.brandChart.labels)},
                 datasets: [{
-                    label: 'Count',
-                    data: brandValues,
-                    backgroundColor: [
-                        'rgba(102, 126, 234, 0.8)',
-                        'rgba(118, 75, 162, 0.8)',
-                        'rgba(255, 99, 132, 0.8)',
-                        'rgba(54, 162, 235, 0.8)',
-                        'rgba(255, 206, 86, 0.8)',
-                        'rgba(75, 192, 192, 0.8)'
-                    ],
-                    borderRadius: 6,
-                    borderSkipped: false
+                    label: 'Responses',
+                    data: ${JSON.stringify(cd.brandChart.data)},
+                    backgroundColor: ${JSON.stringify(cd.brandChart.colors)},
+                    borderRadius: 8,
+                    borderSkipped: false,
                 }]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
                 plugins: {
-                    legend: { display: false }
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: 'rgba(0,0,0,0.8)',
+                        padding: 12,
+                        borderRadius: 8,
+                    }
                 },
                 scales: {
-                    y: { beginAtZero: true, grid: { color: '#e2e8f0' } },
+                    y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } },
                     x: { grid: { display: false } }
                 }
             }
         });
-        
-        // Age Pie Chart
-        const ageCtx = document.getElementById('agePie').getContext('2d');
-        const ageLabels = ${JSON.stringify(Object.keys(stats.ageCounts || {}).filter(k => k && k !== 'Unknown'))};
-        const ageValues = ${JSON.stringify(Object.values(stats.ageCounts || {}).filter((_, i) => stats.ageCounts && Object.keys(stats.ageCounts)[i] && Object.keys(stats.ageCounts)[i] !== 'Unknown'))};
-        
+
+        const ageCtx = document.getElementById('ageChart').getContext('2d');
         new Chart(ageCtx, {
             type: 'doughnut',
             data: {
-                labels: ageLabels,
+                labels: ${JSON.stringify(cd.ageChart.labels)},
                 datasets: [{
-                    data: ageValues,
-                    backgroundColor: [
-                        '#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF', '#FF9F40'
-                    ],
-                    borderWidth: 0
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: true,
-                plugins: {
-                    legend: { display: false }
-                }
-            }
-        });
-        
-        // Option Chart
-        const optionCtx = document.getElementById('optionChart').getContext('2d');
-        const optionLabels = ${JSON.stringify(Object.keys(stats.optionCounts || {}))};
-        const optionValues = ${JSON.stringify(Object.values(stats.optionCounts || {}))};
-        
-        new Chart(optionCtx, {
-            type: 'bar',
-            data: {
-                labels: optionLabels.map(l => 'Option ' + l),
-                datasets: [{
-                    label: 'Selections',
-                    data: optionValues,
-                    backgroundColor: 'rgba(102, 126, 234, 0.8)',
-                    borderRadius: 6,
-                    borderSkipped: false
+                    data: ${JSON.stringify(cd.ageChart.data)},
+                    backgroundColor: ${JSON.stringify(cd.ageChart.colors)},
+                    borderWidth: 0,
                 }]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
                 plugins: {
-                    legend: { display: false }
-                },
+                    legend: { position: 'right', labels: { padding: 15, usePointStyle: true } }
+                }
+            }
+        });
+
+        const optionCtx = document.getElementById('optionChart').getContext('2d');
+        new Chart(optionCtx, {
+            type: 'bar',
+            data: {
+                labels: ${JSON.stringify(cd.optionChart.labels)},
+                datasets: [{
+                    label: 'Selections',
+                    data: ${JSON.stringify(cd.optionChart.data)},
+                    backgroundColor: 'rgba(102, 126, 234, 0.7)',
+                    borderRadius: 6,
+                    borderSkipped: false,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
                 scales: {
-                    y: { beginAtZero: true, grid: { color: '#e2e8f0' } },
+                    y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } },
                     x: { grid: { display: false } }
                 }
             }
         });
-        
+
         // Breed Chart
+        const breedData = ${JSON.stringify(Object.entries(stats.breedCounts).sort((a,b) => b[1]-a[1]).slice(0, 8))};
         const breedCtx = document.getElementById('breedChart').getContext('2d');
-        const breedLabels = ${JSON.stringify(Object.keys(stats.breedCounts || {}).filter(k => k && !k.match(/^\?+$/)).slice(0, 10))};
-        const breedValues = ${JSON.stringify(Object.values(stats.breedCounts || {}).filter((_, i) => {
-            const keys = Object.keys(stats.breedCounts || {}).filter(k => k && !k.match(/^\?+$/));
-            return i < 10;
-        }))};
-        
         new Chart(breedCtx, {
-            type: 'bar',
+            type: 'polarArea',
             data: {
-                labels: breedLabels,
+                labels: breedData.map(b => b[0]),
                 datasets: [{
-                    label: 'Count',
-                    data: breedValues,
-                    backgroundColor: 'rgba(118, 75, 162, 0.8)',
-                    borderRadius: 6,
-                    borderSkipped: false
+                    data: breedData.map(b => b[1]),
+                    backgroundColor: [
+                        'rgba(102, 126, 234, 0.8)',
+                        'rgba(245, 101, 101, 0.8)',
+                        'rgba(72, 187, 120, 0.8)',
+                        'rgba(237, 137, 54, 0.8)',
+                        'rgba(159, 122, 234, 0.8)',
+                        'rgba(56, 178, 172, 0.8)',
+                        'rgba(237, 100, 166, 0.8)',
+                        'rgba(79, 209, 197, 0.8)',
+                    ],
+                    borderWidth: 0,
                 }]
             },
             options: {
-                indexAxis: 'y',
                 responsive: true,
                 maintainAspectRatio: false,
-                plugins: {
-                    legend: { display: false }
-                },
-                scales: {
-                    x: { beginAtZero: true, grid: { color: '#e2e8f0' } },
-                    y: { grid: { display: false } }
-                }
+                plugins: { legend: { position: 'right', labels: { padding: 10, font: { size: 10 } } } }
             }
         });
     </script>
@@ -806,45 +532,21 @@ function generateHTMLReport(stats, correlationData) {
 // ============================================================================
 
 function main() {
-    console.log('='.repeat(60));
-    console.log('VISUALIZER - AIE323 Cat Food Survey');
-    console.log('='.repeat(60));
+    console.log('\n🎨 AIE323 Visualization Generator\n' + '═'.repeat(40));
     
-    try {
-        // Ensure output directory exists
-        if (!fs.existsSync(OUTPUT_DIR)) {
-            fs.mkdirSync(OUTPUT_DIR, { recursive: true });
-        }
-        
-        // Load and process data
-        console.log('Loading data...');
-        const data = loadData();
-        const stats = processData(data);
-        
-        // Generate correlation matrix
-        console.log('Calculating correlation matrix...');
-        const correlationData = generateCorrelationMatrix(data);
-        
-        // Generate HTML report
-        console.log('Generating HTML report...');
-        const html = generateHTMLReport(stats, correlationData);
-        fs.writeFileSync(OUTPUT_HTML, html, 'utf8');
-        
-        console.log('\n' + '='.repeat(60));
-        console.log('VISUALIZATION SUMMARY');
-        console.log('='.repeat(60));
-        console.log(`Total responses: ${Object.values(stats.brandCounts).reduce((a, b) => a + b, 0)}`);
-        console.log(`Brands found: ${Object.keys(stats.brandCounts).length}`);
-        console.log(`Age groups: ${Object.keys(stats.ageCounts).length}`);
-        console.log(`Cat breeds: ${Object.keys(stats.breedCounts).length}`);
-        console.log(`\nOutput: ${OUTPUT_HTML}`);
-        
-        console.log('\n✓ Visualization complete');
-        
-    } catch (error) {
-        console.error('Visualization failed:', error.message);
-        process.exit(1);
-    }
+    // Load and process data
+    const data = loadData();
+    const stats = processData(data);
+    const chartData = getChartJSData(stats);
+    
+    // Generate HTML
+    console.log('📝 Generating HTML...');
+    const html = generateHTML(stats, chartData);
+    
+    // Write output
+    fs.writeFileSync(OUTPUT_HTML, html, 'utf8');
+    console.log(`\n✅ Output: ${OUTPUT_HTML}`);
+    console.log(`📊 Stats: ${stats.totalResponses} responses, ${stats.uniqueBrands} brands\n`);
 }
 
 main();

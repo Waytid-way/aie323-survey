@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AIE323 Cat Food Packaging Survey - Presentation</title>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@400;500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* ===========================================
+           BASE STYLES - Bold Signal Preset
+           =========================================== */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        html { scroll-snap-type: y mandatory; scroll-behavior: smooth; }
+        
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background: #1a1a2e;
+            color: #fff;
+            overflow-x: hidden;
+        }
+        
+        .slide {
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+            scroll-snap-align: start;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+        
+        .slide-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: clamp(1.5rem, 5vw, 5rem);
+            text-align: center;
+            max-height: 100%;
+        }
+        
+        :root {
+            --title-size: clamp(2rem, 6vw, 5rem);
+            --h2-size: clamp(1.5rem, 4vw, 3.5rem);
+            --h3-size: clamp(1.2rem, 2.5vw, 2rem);
+            --body-size: clamp(0.9rem, 1.5vw, 1.25rem);
+            --small-size: clamp(0.75rem, 1vw, 1rem);
+            --slide-padding: clamp(1.5rem, 5vw, 5rem);
+            --content-gap: clamp(1rem, 3vw, 3rem);
+        }
+        
+        /* Navigation */
+        .nav-dots {
+            position: fixed;
+            right: 2rem;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            z-index: 100;
+        }
+        
+        .nav-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.3);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-dot:hover, .nav-dot.active {
+            background: #ff6b35;
+            transform: scale(1.3);
+        }
+        
+        .slide-number {
+            position: absolute;
+            bottom: 2rem;
+            left: 2rem;
+            font-size: var(--small-size);
+            color: rgba(255,255,255,0.5);
+        }
+        
+        .keyboard-hint {
+            position: absolute;
+            bottom: 2rem;
+            right: 2rem;
+            font-size: var(--small-size);
+            color: rgba(255,255,255,0.4);
+        }
+        
+        /* ===========================================
+           SLIDE STYLES
+           =========================================== */
+        
+        /* Slide 1: Title */
+        .slide-title {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+        }
+        
+        .slide-title::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 80%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,107,53,0.15) 0%, transparent 60%);
+            pointer-events: none;
+        }
+        
+        .slide-title h1 {
+            font-family: 'Archivo Black', sans-serif;
+            font-size: var(--title-size);
+            line-height: 1.1;
+            margin-bottom: var(--content-gap);
+            background: linear-gradient(135deg, #fff 0%, #e0e0e0 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .slide-title .subtitle {
+            font-size: var(--h3-size);
+            color: #ff6b35;
+            margin-bottom: 1rem;
+        }
+        
+        .slide-title .meta {
+            font-size: var(--body-size);
+            color: rgba(255,255,255,0.6);
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 0.5rem 1.5rem;
+            background: #ff6b35;
+            border-radius: 2rem;
+            font-size: var(--small-size);
+            font-weight: 600;
+            margin-top: var(--content-gap);
+        }
+        
+        /* Slide 2: Overview */
+        .slide-overview {
+            background: #1a1a2e;
+        }
+        
+        .overview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+            gap: clamp(1rem, 2vw, 2rem);
+            max-width: 1200px;
+            width: 100%;
+        }
+        
+        .overview-card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 1rem;
+            padding: clamp(1.5rem, 3vw, 2.5rem);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .overview-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255,107,53,0.1);
+            border-color: #ff6b35;
+        }
+        
+        .overview-card .icon {
+            font-size: clamp(2rem, 4vw, 3.5rem);
+            margin-bottom: 1rem;
+        }
+        
+        .overview-card .number {
+            font-family: 'Archivo Black', sans-serif;
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            color: #ff6b35;
+            line-height: 1;
+        }
+        
+        .overview-card .label {
+            font-size: var(--body-size);
+            color: rgba(255,255,255,0.7);
+            margin-top: 0.5rem;
+        }
+        
+        /* Slide 3: Objectives */
+        .slide-objectives {
+            background: linear-gradient(135deg, #0f3460 0%, #1a1a2e 100%);
+        }
+        
+        .objectives-list {
+            max-width: 900px;
+            text-align: left;
+        }
+        
+        .objective-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 1.5rem;
+            padding: 1.5rem 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .objective-item:last-child {
+            border-bottom: none;
+        }
+        
+        .objective-number {
+            font-family: 'Archivo Black', sans-serif;
+            font-size: clamp(2rem, 4vw, 3rem);
+            color: #ff6b35;
+            min-width: 60px;
+        }
+        
+        .objective-text h3 {
+            font-size: var(--h3-size);
+            margin-bottom: 0.5rem;
+        }
+        
+        .objective-text p {
+            font-size: var(--body-size);
+            color: rgba(255,255,255,0.7);
+            line-height: 1.6;
+        }
+        
+        /* Slide 4: Methodology */
+        .slide-methodology {
+            background: #1a1a2e;
+        }
+        
+        .methodology-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+            gap: clamp(1rem, 2vw, 2rem);
+            max-width: 1200px;
+        }
+        
+        .method-card {
+            background: linear-gradient(135deg, rgba(255,107,53,0.1) 0%, rgba(255,107,53,0.05) 100%);
+            border-left: 4px solid #ff6b35;
+            border-radius: 0 1rem 1rem 0;
+            padding: clamp(1.5rem, 3vw, 2rem);
+        }
+        
+        .method-card h3 {
+            font-size: var(--h3-size);
+            color: #ff6b35;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .method-card ul {
+            list-style: none;
+            font-size: var(--body-size);
+            color: rgba(255,255,255,0.8);
+        }
+        
+        .method-card li {
+            padding: 0.5rem 0;
+            padding-left: 1.5rem;
+            position: relative;
+        }
+        
+        .method-card li::before {
+            content: '→';
+            position: absolute;
+            left: 0;
+            color: #ff6b35;
+        }
+        
+        /* Slide 5: Pipeline */
+        .slide-pipeline {
+            background: linear-gradient(135deg, #16213e 0%, #1a1a2e 100%);
+        }
+        
+        .pipeline-flow {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: clamp(0.5rem, 1.5vw, 1rem);
+            max-width: 1400px;
+        }
+        
+        .pipeline-step {
+            background: rgba(255,255,255,0.05);
+            border: 2px solid rgba(255,255,255,0.1);
+            border-radius: 1rem;
+            padding: clamp(1rem, 2vw, 1.5rem) clamp(1.5rem, 3vw, 2rem);
+            text-align: center;
+            min-width: 150px;
+            transition: all 0.3s ease;
+        }
+        
+        .pipeline-step:hover {
+            border-color: #ff6b35;
+            transform: scale(1.05);
+        }
+        
+        .pipeline-step .step-icon {
+            font-size: clamp(1.5rem, 3vw, 2.5rem);
+            margin-bottom: 0.5rem;
+        }
+        
+        .pipeline-step .step-name {
+            font-size: var(--body-size);
+            font-weight: 600;
+        }
+        
+        .pipeline-arrow {
+            font-size: clamp(1.5rem, 3vw, 2rem);
+            color: #ff6b35;
+        }
+        
+        /* Slide 6: Key Findings */
+        .slide-findings {
+            background: #1a1a2e;
+        }
+        
+        .findings-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+            gap: clamp(1.5rem, 3vw, 2.5rem);
+            max-width: 1200px;
+        }
+        
+        .finding-card {
+            background: rgba(255,255,255,0.03);
+            border-radius: 1.5rem;
+            padding: clamp(1.5rem, 3vw, 2.5rem);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .finding-card h3 {
+            font-size: var(--body-size);
+            color: rgba(255,255,255,0.6);
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+        
+        .finding-card .value {
+            font-family: 'Archivo Black', sans-serif;
+            font-size: clamp(2rem, 5vw, 4rem);
+            color: #ff6b35;
+            line-height: 1.1;
+        }
+        
+        .finding-card .desc {
+            font-size: var(--body-size);
+            color: rgba(255,255,255,0.7);
+            margin-top: 0.75rem;
+        }
+        
+        /* Slide 7: Brand Ranking */
+        .slide-brands {
+            background: linear-gradient(135deg, #0f3460 0%, #1a1a2e 100%);
+        }
+        
+        .brand-chart {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            max-width: 800px;
+            width: 100%;
+        }
+        
+        .brand-bar {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .brand-name {
+            min-width: 120px;
+            font-size: var(--body-size);
+            text-align: right;
+        }
+        
+        .brand-track {
+            flex: 1;
+            height: 40px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .brand-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff6b35, #ff8c5a);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 1rem;
+            font-weight: 700;
+            font-size: var(--small-size);
+            transition: width 1s ease-out;
+        }
+        
+        /* Slide 8: Demographics */
+        .slide-demographics {
+            background: #1a1a2e;
+        }
+        
+        .demo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+            gap: clamp(1rem, 2vw, 2rem);
+            max-width: 1000px;
+        }
+        
+        .demo-item {
+            background: rgba(255,255,255,0.05);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            text-align: center;
+        }
+        
+        .demo-item .emoji {
+            font-size: clamp(2rem, 4vw, 3rem);
+            margin-bottom: 0.5rem;
+        }
+        
+        .demo-item .percent {
+            font-family: 'Archivo Black', sans-serif;
+            font-size: clamp(1.5rem, 3vw, 2.5rem);
+            color: #ff6b35;
+        }
+        
+        .demo-item .label {
+            font-size: var(--body-size);
+            color: rgba(255,255,255,0.7);
+        }
+        
+        /* Slide 9: Data Quality */
+        .slide-quality {
+            background: linear-gradient(135deg, #16213e 0%, #1a1a2e 100%);
+        }
+        
+        .quality-table {
+            background: rgba(255,255,255,0.05);
+            border-radius: 1rem;
+            overflow: hidden;
+            max-width: 900px;
+            width: 100%;
+        }
+        
+        .quality-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .quality-row:last-child {
+            border-bottom: none;
+        }
+        
+        .quality-row.header {
+            background: rgba(255,107,53,0.2);
+            font-weight: 700;
+        }
+        
+        .quality-row .metric {
+            font-size: var(--body-size);
+        }
+        
+        .quality-row .before {
+            color: rgba(255,255,255,0.5);
+            text-decoration: line-through;
+        }
+        
+        .quality-row .after {
+            color: #4ade80;
+            font-weight: 600;
+        }
+        
+        /* Slide 10: ML Plan */
+        .slide-mlplan {
+            background: #1a1a2e;
+        }
+        
+        .ml-timeline {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            max-width: 800px;
+            width: 100%;
+        }
+        
+        .ml-phase {
+            display: flex;
+            gap: 1.5rem;
+            align-items: flex-start;
+        }
+        
+        .phase-week {
+            min-width: 100px;
+            padding: 0.5rem 1rem;
+            background: #ff6b35;
+            border-radius: 2rem;
+            font-weight: 700;
+            font-size: var(--small-size);
+            text-align: center;
+        }
+        
+        .phase-content {
+            flex: 1;
+            background: rgba(255,255,255,0.05);
+            border-radius: 1rem;
+            padding: 1rem 1.5rem;
+        }
+        
+        .phase-content h4 {
+            font-size: var(--body-size);
+            margin-bottom: 0.5rem;
+            color: #ff6b35;
+        }
+        
+        .phase-content p {
+            font-size: var(--small-size);
+            color: rgba(255,255,255,0.7);
+        }
+        
+        /* Slide 11: Models */
+        .slide-models {
+            background: linear-gradient(135deg, #0f3460 0%, #1a1a2e 100%);
+        }
+        
+        .models-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+            gap: clamp(1rem, 2vw, 2rem);
+            max-width: 1200px;
+        }
+        
+        .model-card {
+            background: rgba(255,255,255,0.05);
+            border-radius: 1rem;
+            padding: clamp(1.5rem, 3vw, 2rem);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .model-card h3 {
+            font-size: var(--h3-size);
+            margin-bottom: 0.75rem;
+            color: #ff6b35;
+        }
+        
+        .model-card .target {
+            font-size: var(--body-size);
+            color: rgba(255,255,255,0.6);
+            margin-bottom: 1rem;
+        }
+        
+        .model-card ul {
+            list-style: none;
+            font-size: var(--small-size);
+        }
+        
+        .model-card li {
+            padding: 0.3rem 0;
+            color: rgba(255,255,255,0.8);
+        }
+        
+        .model-card li::before {
+            content: '✓ ';
+            color: #4ade80;
+        }
+        
+        /* Slide 12: Metrics */
+        .slide-metrics {
+            background: #1a1a2e;
+        }
+        
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+            gap: clamp(1rem, 2vw, 2rem);
+            max-width: 1000px;
+        }
+        
+        .metric-card {
+            background: rgba(255,107,53,0.1);
+            border: 1px solid rgba(255,107,53,0.3);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            text-align: center;
+        }
+        
+        .metric-card .metric-name {
+            font-size: var(--body-size);
+            color: rgba(255,255,255,0.7);
+            margin-bottom: 0.5rem;
+        }
+        
+        .metric-card .metric-value {
+            font-family: 'Archivo Black', sans-serif;
+            font-size: clamp(1.5rem, 3vw, 2.5rem);
+            color: #ff6b35;
+        }
+        
+        /* Slide 13: Conclusion */
+        .slide-conclusion {
+            background: linear-gradient(135deg, #ff6b35 0%, #ff8c5a 50%, #ffa07a 100%);
+        }
+        
+        .slide-conclusion h1 {
+            font-family: 'Archivo Black', sans-serif;
+            font-size: var(--title-size);
+            color: #1a1a2e;
+            margin-bottom: var(--content-gap);
+        }
+        
+        .slide-conclusion p {
+            font-size: var(--h3-size);
+            color: rgba(26,26,46,0.8);
+            max-width: 700px;
+        }
+        
+        .conclusion-points {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: var(--content-gap);
+        }
+        
+        .conclusion-point {
+            background: rgba(26,26,46,0.2);
+            border-radius: 2rem;
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            font-size: var(--body-size);
+        }
+        
+        /* Animations */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .slide-content > * {
+            animation: fadeInUp 0.6s ease-out backwards;
+        }
+        
+        .slide-content > *:nth-child(2) { animation-delay: 0.1s; }
+        .slide-content > *:nth-child(3) { animation-delay: 0.2s; }
+        .slide-content > *:nth-child(4) { animation-delay: 0.3s; }
+        .slide-content > *:nth-child(5) { animation-delay: 0.4s; }
+        .slide-content > *:nth-child(6) { animation-delay: 0.5s; }
+        
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+            }
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .nav-dots { display: none; }
+            .keyboard-hint { display: none; }
+            .pipeline-flow { flex-direction: column; }
+            .pipeline-arrow { transform: rotate(90deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Dots -->
+    <nav class="nav-dots">
+        <div class="nav-dot active" onclick="goToSlide(0)"></div>
+        <div class="nav-dot" onclick="goToSlide(1)"></div>
+        <div class="nav-dot" onclick="goToSlide(2)"></div>
+        <div class="nav-dot" onclick="goToSlide(3)"></div>
+        <div class="nav-dot" onclick="goToSlide(4)"></div>
+        <div class="nav-dot" onclick="goToSlide(5)"></div>
+        <div class="nav-dot" onclick="goToSlide(6)"></div>
+        <div class="nav-dot" onclick="goToSlide(7)"></div>
+        <div class="nav-dot" onclick="goToSlide(8)"></div>
+        <div class="nav-dot" onclick="goToSlide(9)"></div>
+        <div class="nav-dot" onclick="goToSlide(10)"></div>
+        <div class="nav-dot" onclick="goToSlide(11)"></div>
+        <div class="nav-dot" onclick="goToSlide(12)"></div>
+    </nav>
+
+    <!-- Slide 1: Title -->
+    <section class="slide slide-title" id="slide-0">
+        <div class="slide-content">
+            <div class="subtitle">📊 Research Presentation</div>
+            <h1>AIE323 Cat Food Packaging Survey</h1>
+            <p class="meta">Consumer Preferences Analysis & ML Pipeline</p>
+            <div class="badge">June 2024 | 148 Responses</div>
+        </div>
+        <div class="slide-number">01 / 13</div>
+    </section>
+
+    <!-- Slide 2: Overview -->
+    <section class="slide slide-overview" id="slide-1">
+        <div class="slide-content">
+            <h2 style="font-size: var(--h2-size); margin-bottom: var(--content-gap);">Project Overview</h2>
+            <div class="overview-grid">
+                <div class="overview-card">
+                    <div class="icon">📝</div>
+                    <div class="number">148</div>
+                    <div class="label">Valid Responses</div>
+                </div>
+                <div class="overview-card">
+                    <div class="icon">🏷️</div>
+                    <div class="number">18</div>
+                    <div class="label">Brands Identified</div>
+                </div>
+                <div class="overview-card">
+                    <div class="icon">🐱</div>
+                    <div class="number">50+</div>
+                    <div class="label">Cat Breeds</div>
+                </div>
+                <div class="overview-card">
+                    <div class="icon">📈</div>
+                    <div class="number">45+</div>
+                    <div class="label">ML Features</div>
+                </div>
+            </div>
+        </div>
+        <div class="slide-number">02 / 13</div>
+    </section>
+
+    <!-- Slide 3: Objectives -->
+    <section class="slide slide-objectives" id="slide-2">
+        <div class="slide-content">
+            <h2 style="font-size: var(--h2-size); margin-bottom: var(--content-gap);">Research Objectives</h2>
+            <div class="objectives-list">
+                <div class="objective-item">
+                    <div class="objective-number">01</div>
+                    <div class="objective-text">
+                        <h3>Understand Packaging Preferences</h3>
+                        <p>Analyze what packaging attributes matter most to cat owners when choosing cat food brands.</p>
+                    </div>
+                </div>
+                <div class="objective-item">
+                    <div class="objective-number">02</div>
+                    <div class="objective-text">
+                        <h3>Identify Key Factors</h3>
+                        <p>Discover the main factors influencing brand selection beyond just price and availability.</p>
+                    </div>
+                </div>
+                <div class="objective-item">
+                    <div class="objective-number">03</div>
+                    <div class="objective-text">
+                        <h3>Map Demographic Patterns</h3>
+                        <p>Understand how age, breed, and other demographics correlate with food preferences.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="slide-number">03 / 13</div>
+    </section>
+
+    <!-- Slide 4: Methodology -->
+    <section class="slide slide-methodology" id="slide-3">
+        <div class="slide-content">
+            <h2 style="font-size: var(--h2-size); margin-bottom: var(--content-gap);">Methodology</h2>
+            <div class="methodology-grid">
+                <div class="method-card">
+                    <h3>📱 Data Collection</h3>
+                    <ul>
+                        <li>Online survey via Telegram</li>
+                        <li>Facebook pet communities</li>
+                        <li>LINE official accounts</li>
+                        <li>Direct messaging</li>
+                    </ul>
+                </div>
+                <div class="method-card">
+                    <h3>🔧 Data Processing</h3>
+                    <ul>
+                        <li>Thai encoding fix</li>
+                        <li>Brand standardization</li>
+                        <li>Likert scale mapping</li>
+                        <li>One-hot encoding</li>
+                    </ul>
+                </div>
+                <div class="method-card">
+                    <h3>📊 Analysis</h3>
+                    <ul>
+                        <li>Frequency analysis</li>
+                        <li>Cross-tabulation</li>
+                        <li>Correlation analysis</li>
+                        <li>Predictive modeling</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="slide-number">04 / 13</div>
+    </section>
+
+    <!-- Slide 5: Pipeline -->
+    <section class="slide slide-pipeline" id="slide-4">
+        <div class="slide-content">
+            <h2 style="font-size: var(--h2-size); margin-bottom: var(--content-gap);">Data Processing Pipeline</h2>
+            <div class="pipeline-flow">
+                <div class="pipeline-step">
+                    <div class="step-icon">📥</div>
+                    <div class="step-name">Raw CSV</div>
+                </div>
+                <div class="pipeline-arrow">→</div>
+                <div class="pipeline-step">
+                    <div class="step-icon">🔧</div>
+                    <div class="step-name">Encoding Fix</div>
+                </div>
+                <div class="pipeline-arrow">→</div>
+                <div class="pipeline-step">
+                    <div class="step-icon">🧹</div>
+                    <div class="step-name">Clean & Filter</div>
+                </div>
+                <div class="pipeline-arrow">→</div>
+                <div class="pipeline-step">
+                    <div class="step-icon">🔢</div>
+                    <div class="step-name">One-Hot</div>
+                </div>
+                <div class="pipeline-arrow">→</div>
+                <div class="pipeline-step">
+                    <div class="step-icon">📊</div>
+                    <div class="step-name">Visualize</div>
+                </div>
+            </div>
+        </div>
+        <div class="slide-number">05 / 13</div>
+    </section>
+
+    <!-- Slide 6: Key Findings -->
+    <section class="slide slide-findings" id="slide-5">
+        <div class="slide-content">
+            <h2 style="font-size: var(--h2-size); margin-bottom: var(--content-gap);">Key Findings</h2>
+            <div class="findings-grid">
+                <div class="finding-card">
+                    <h3>Top Brand</h3>
+                    <div class="value">King Cat</div>
+                    <div class="desc">31% market preference</div>
+                </div>
+                <div class="finding-card">
+                    <h3>Primary Age</h3>
+                    <div class="value">30-39</div>
+                    <div class="desc">41.6% of respondents</div>
+                </div>
+                <div class="finding-card">
+                    <h3>Gender Split</h3>
+                    <div class="value">74%</div>
+                    <div class="desc">Female respondents</div>
+                </div>
+                <div class="finding-card">
+                    <h3>Top Option</h3>
+                    <div class="value">Option 3</div>
+                    <div class="desc">Most selected packaging factor</div>
+                </div>
+            </div>
+        </div>
+        <div class="slide-number">06 / 13</div>
+    </section>
+
+    <!-- Slide 7: Brand Ranking -->
+    <section class="slide slide-brands" id="slide-6">
+        <div class="slide-content">
+            <h2 style="font-size: var(--h2-size); margin-bottom: var(--content-gap);">Brand Preference Ranking</h2>
+            <div class="brand-chart">
+                <div class="brand-bar">
+                    <span class="brand-name">King Cat</span>
+                    <div class="brand-track">
+                        <div class="brand-fill" style="width: 100%;">31%</div>
+                    </div>
+                </div>
+                <div class="brand-bar">
+                    <span class="brand-name">Purino</span>
+                    <div class="brand-track">
+                        <div class="brand-fill" style="width: 65%;">20%</div>
+                    </div>
+                </div>
+                <div class="brand-bar">
+                    <span class="brand-name">Buzz</span>
+                    <div class="brand-track">
+                        <div class="brand-fill" style="width: 42%;">13%</div>
+                    </div>
+                </div>
+                <div class="brand-bar">
+                    <span class="brand-name">Whiskas</span>
+                    <div class="brand-track">
+                        <div class="brand-fill" style="width: 26%;">8%</div>
+                    </div>
+                </div>
+                <div class="brand-bar">
+                    <span class="brand-name">You-O</span>
+                    <div class="brand-track">
+                        <div class="brand-fill" style="width: 19%;">6%</div>
+                    </div>
+                </div>
+                <div class="brand-bar">
+                    <span class="brand-name">Others</span>
+                    <div class="brand-track">
+                        <div class="brand-fill" style="width: 71%;">22%</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="slide-number">07 / 13</div>
+    </section>
+
+    <!-- Slide 8: Demographics -->
+    <section class="slide slide-demographics" id="slide-7">
+        <div class="slide-content">
+            <h2 style="font-size: var(--h2-size); margin-bottom: var(--content-gap);">Demographics Breakdown</h2>
+            <div class="demo-grid">
+                <div class="demo-item">
+                    <div class="emoji">👩</div>
+                    <div class="percent">74%</div>
+                    <div class="label">Female</div>
+                </div>
+                <div class="demo-item">
+                    <div class="emoji">👨</div>
+                    <div class="percent">24%</div>
+                    <div class="label">Male</div>
+                </div>
+                <div class="demo-item">
+                    <div class="emoji">👥</div>
+                    <div class="percent">2%</div>
+                    <div class="label">Other</div>
+                </div>
+                <div class="demo-item">
+                    <div class="emoji">🎯</div>
+                    <div class="percent">41.6%</div>
+                    <div class="label">Age 30-39</div>
+                </div>
+                <div class="demo-item">
+                    <div class="emoji">🌟</div>
+                    <div class="percent">28.4%</div>
+                    <div class="label">Age 20-29</div>
+                </div>
+                <div class="demo-item">
+                    <div class="emoji">🐱</div>
+                    <div class="percent">50+</div>
+                    <div class="label">Cat Breeds</div>
+                </div>
+            </div>
+        </div>
+        <div class="slide-number">08 / 13</div>
+    </section>
+
+    <!-- Slide 9: Data Quality -->
+    <section class="slide slide-quality" id="slide-8">
+        <div class="slide-content">
+            <h2 style="font-size: var(--h2-size); margin-bottom: var(--content-gap);">Data Quality Transformation</h2>
+            <div class="quality-table">
+                <div class="quality-row header">
+                    <span class="metric">Metric</span>
+                    <span class="metric">Before</span>
+                    <span class="metric">After</span>
+                </div>
+                <div class="quality-row">
+                    <span class="metric">Total Rows</span>
+                    <span class="metric before">167</span>
+                    <span class="metric after">148</span>
+                </div>
+                <div class="quality-row">
+                    <span class="metric">Empty Rows</span>
+                    <span class="metric before">19</span>
+                    <span class="metric after">0</span>
+                </div>
+                <div class="quality-row">
+                    <span class="metric">Brand Variants</span>
+                    <span class="metric before">25+</span>
+                    <span class="metric after">18</span>
+                </div>
+                <div class="quality-row">
+                    <span class="metric">ML Features</span>
+                    <span class="metric before">8</span>
+                    <span class="metric after">45+</span>
+                </div>
+            </div>
+        </div>
+        <div class="slide-number">09 / 13</div>
+    </section>
+
+    <!-- Slide 10: ML Plan -->
+    <section class="slide slide-mlplan" id="slide-9">
+        <div class="slide-content">
+            <h2 style="font-size: var(--h2-size); margin-bottom: var(--content-gap);">ML Implementation Plan</h2>
+            <div class="ml-timeline">
+                <div class="ml-phase">
+                    <div class="phase-week">Week 1</div>
+                    <div class="phase-content">
+                        <h4>Data Pipeline</h4>
+                        <p>Complete encoding fix, cleaning, and one-hot encoding pipeline</p>
+                    </div>
+                </div>
+                <div class="ml-phase">
+                    <div class="phase-week">Week 2</div>
+                    <div class="phase-content">
+                        <h4>EDA & Visualization</h4>
+                        <p>Interactive dashboards, cross-tab analysis, correlation heatmaps</p>
+                    </div>
+                </div>
+                <div class="ml-phase">
+                    <div class="phase-week">Week 3</div>
+                    <div class="phase-content">
+                        <h4>Baseline Models</h4>
+                        <p>Logistic regression for brand, linear regression for satisfaction</p>
+                    </div>
+                </div>
+                <div class="ml-phase">
+                    <div class="phase-week">Week 4</div>
+                    <div class="phase-content">
+                        <h4>Advanced Models</h4>
+                        <p>Random Forest tuning, XGBoost implementation</p>
+                    </div>
+                </div>
+                <div class="ml-phase">
+                    <div class="phase-week">Week 5</div>
+                    <div class="phase-content">
+                        <h4>Deployment</h4>
+                        <p>Model serialization, API wrapper, documentation</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="slide-number">10 / 13</div>
+    </section>
+
+    <!-- Slide 11: Models -->
+    <section class="slide slide-models" id="slide-10">
+        <div class="slide-content">
+            <h2 style="font-size: var(--h2-size); margin-bottom: var(--content-gap);">Modeling Tasks</h2>
+            <div class="models-grid">
+                <div class="model-card">
+                    <h3>🎯 Brand Classification</h3>
+                    <div class="target">Target: Primary Brand</div>
+                    <ul>
+                        <li>Predict brand choice from demographics</li>
+                        <li>Random Forest for multi-class</li>
+                        <li>XGBoost for best accuracy</li>
+                        <li>F1 Score target: > 0.60</li>
+                    </ul>
+                </div>
+                <div class="model-card">
+                    <h3>⭐ Satisfaction Prediction</h3>
+                    <div class="target">Target: Likert Score (1-5)</div>
+                    <ul>
+                        <li>Ordinal regression approach</li>
+                        <li>Gradient boosting regression</li>
+                        <li>MAE target: < 0.8</li>
+                        <li>5-fold cross-validation</li>
+                    </ul>
+                </div>
+                <div class="model-card">
+                    <h3>👥 Market Segmentation</h3>
+                    <div class="target">Method: Clustering</div>
+                    <ul>
+                        <li>K-Means clustering</li>
+                        <li>Hierarchical clustering</li>
+                        <li>Customer preference groups</li>
+                        <li>Brand × Age × Breed</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="slide-number">11 / 13</div>
+    </section>
+
+    <!-- Slide 12: Success Metrics -->
+    <section class="slide slide-metrics" id="slide-11">
+        <div class="slide-content">
+            <h2 style="font-size: var(--h2-size); margin-bottom: var(--content-gap);">Success Criteria</h2>
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-name">Brand Classification F1</div>
+                    <div class="metric-value">> 0.60</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-name">Satisfaction MAE</div>
+                    <div class="metric-value">< 0.8</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-name">R² Score</div>
+                    <div class="metric-value">> 0.30</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-name">Model Accuracy</div>
+                    <div class="metric-value">> 0.70</div>
+                </div>
+            </div>
+        </div>
+        <div class="slide-number">12 / 13</div>
+    </section>
+
+    <!-- Slide 13: Conclusion -->
+    <section class="slide slide-conclusion" id="slide-12">
+        <div class="slide-content">
+            <h1>Thank You!</h1>
+            <p>AIE323 Cat Food Packaging Survey Analysis is ready for ML implementation</p>
+            <div class="conclusion-points">
+                <span class="conclusion-point">✅ Data Cleaned</span>
+                <span class="conclusion-point">✅ ML Pipeline Planned</span>
+                <span class="conclusion-point">✅ Visualizations Ready</span>
+                <span class="conclusion-point">✅ GitHub Published</span>
+            </div>
+        </div>
+        <div class="slide-number" style="color: rgba(26,26,46,0.5);">13 / 13</div>
+    </section>
+
+    <script>
+        // Navigation
+        const slides = document.querySelectorAll('.slide');
+        const dots = document.querySelectorAll('.nav-dot');
+        
+        function goToSlide(index) {
+            slides[index].scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        // Update active dot on scroll
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const index = Array.from(slides).indexOf(entry.target);
+                    dots.forEach((dot, i) => {
+                        dot.classList.toggle('active', i === index);
+                    });
+                }
+            });
+        }, { threshold: 0.5 });
+        
+        slides.forEach(slide => observer.observe(slide));
+        
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            const currentIndex = Array.from(dots).findIndex(d => d.classList.contains('active'));
+            
+            if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') {
+                e.preventDefault();
+                if (currentIndex < slides.length - 1) {
+                    goToSlide(currentIndex + 1);
+                }
+            } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+                e.preventDefault();
+                if (currentIndex > 0) {
+                    goToSlide(currentIndex - 1);
+                }
+            } else if (e.key === 'Home') {
+                e.preventDefault();
+                goToSlide(0);
+            } else if (e.key === 'End') {
+                e.preventDefault();
+                goToSlide(slides.length - 1);
+            }
+        });
+        
+        // Touch/swipe support
+        let touchStartY = 0;
+        document.addEventListener('touchstart', (e) => {
+            touchStartY = e.touches[0].clientY;
+        });
+        
+        document.addEventListener('touchend', (e) => {
+            const touchEndY = e.changedTouches[0].clientY;
+            const diff = touchStartY - touchEndY;
+            
+            if (Math.abs(diff) > 50) {
+                const currentIndex = Array.from(dots).findIndex(d => d.classList.contains('active'));
+                
+                if (diff > 0 && currentIndex < slides.length - 1) {
+                    goToSlide(currentIndex + 1);
+                } else if (diff < 0 && currentIndex > 0) {
+                    goToSlide(currentIndex - 1);
+                }
+            }
+        });
+    </script>
+</body>
+</html>
